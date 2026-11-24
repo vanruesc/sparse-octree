@@ -38,31 +38,23 @@ it("dispatches key design changes and updates the tree dimensions", () => {
 	const design = new KeyDesign(1);
 	const bounds = { min: { x: -1, y: -1, z: -1 }, max: { x: 1, y: 1, z: 1 } };
 	const tree = new Octree(bounds, design);
+
 	let changes = 0;
-	const listener = {
 
-		/**
-		 * Checks the dispatched event and counts the notification.
-		 *
-		 * @param event - The key design change event.
-		 */
+	const listener = (event: { type: "change"; target?: KeyDesign }) => {
 
-		handleEvent(event: { type: "change"; target?: KeyDesign }) {
-
-			assert.equal(event.type, KeyDesign.EVENT_CHANGE);
-			assert.equal(event.target, design);
-			++changes;
-
-		}
+		assert.equal(event.type, "change");
+		assert.equal(event.target, design);
+		++changes;
 
 	};
 
-	design.addEventListener(KeyDesign.EVENT_CHANGE, listener);
+	design.addEventListener("change", listener);
 	design.set(2, 1, 1);
 	assert.equal(changes, 1);
 	assert.equal(tree.getDepth(), 2);
 	assert.deepEqual(tree.getCellSize(0, { x: 0, y: 0, z: 0 }), { x: 0.5, y: 1, z: 1 });
-	design.removeEventListener(KeyDesign.EVENT_CHANGE, listener);
+	design.removeEventListener("change", listener);
 	design.set(1, 1, 1);
 	assert.equal(changes, 1);
 
