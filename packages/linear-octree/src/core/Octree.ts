@@ -295,7 +295,7 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 	constructor(bounds: Box3Like, keyDesign = new KeyDesign()) {
 
 		this._keyDesign = keyDesign;
-		this._keyDesign.addEventListener(KeyDesign.EVENT_CHANGE, () => {
+		this._keyDesign.addEventListener("change", () => {
 
 			this.createGrids();
 			this.updateCellSize();

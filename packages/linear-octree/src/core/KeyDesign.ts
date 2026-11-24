@@ -23,14 +23,6 @@ const LO_BITS = 32;
 export class KeyDesign extends EventTarget<BaseEventMap> {
 
 	/**
-	 * Triggers when a key design has changed.
-	 *
-	 * @event
-	 */
-
-	static readonly EVENT_CHANGE = "change";
-
-	/**
 	 * The total amount of available bits for safe integers.
 	 *
 	 * JavaScript uses IEEE 754 binary64 Doubles for all numbers and, as a result, only supports 53-bit Integers natively.
@@ -266,7 +258,7 @@ export class KeyDesign extends EventTarget<BaseEventMap> {
 		this.range.set(2 ** x, 2 ** y, 2 ** z);
 		this._rangeXY = 2 ** (x + y);
 		this.updateBitMasks();
-		this.dispatchEvent({ type: KeyDesign.EVENT_CHANGE });
+		this.dispatchEvent({ type: "change" });
 
 	}
 
