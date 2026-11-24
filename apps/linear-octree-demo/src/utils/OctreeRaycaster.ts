@@ -12,7 +12,7 @@ import {
 	Vector3
 } from "three";
 
-import { FolderApi, Pane } from "tweakpane";
+import { ButtonApi, FolderApi, Pane } from "tweakpane";
 import { Octree } from "linear-octree";
 
 const pointer = new Vector2();
@@ -46,6 +46,12 @@ export class OctreeRaycaster<T> extends Raycaster implements EventListenerObject
 	 */
 
 	private mesh: InstancedMesh;
+
+	/**
+	 * The button that freezes or resumes highlighting.
+	 */
+
+	private highlightButton?: ButtonApi;
 
 	/**
 	 * Indicates whether this raycaster is active.
@@ -163,9 +169,36 @@ export class OctreeRaycaster<T> extends Raycaster implements EventListenerObject
 
 	registerOptions(pane: Pane | FolderApi): void {
 
-		const folder = pane.addFolder({ title: "Rayasting" });
-		folder.addBinding(this, "enabled", { label: "freeze (press E)" });
+		const folder = pane.addFolder({ title: "Raycasting" });
+		this.highlightButton = folder.addButton({ title: this.highlightButtonTitle })
+			.on("click", () => this.toggleHighlighting());
 		folder.addBinding(this, "time", { readonly: true });
+
+	}
+
+	/**
+	 * Returns the next action for the raycast highlights, including its shortcut.
+	 */
+
+	private get highlightButtonTitle(): string {
+
+		return this.enabled ? "Freeze highlights (E)" : "Resume highlighting (E)";
+
+	}
+
+	/**
+	 * Toggles pointer-driven highlight updates and refreshes the button title.
+	 */
+
+	private toggleHighlighting(): void {
+
+		this.enabled = !this.enabled;
+
+		if(this.highlightButton !== undefined) {
+
+			this.highlightButton.title = this.highlightButtonTitle;
+
+		}
 
 	}
 
@@ -173,7 +206,7 @@ export class OctreeRaycaster<T> extends Raycaster implements EventListenerObject
 
 		if(event.key === "e") {
 
-			this.enabled = !this.enabled;
+			this.toggleHighlighting();
 
 		}
 
