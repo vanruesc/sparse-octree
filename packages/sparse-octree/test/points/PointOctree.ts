@@ -46,6 +46,47 @@ describe("PointOctree", () => {
 
 	});
 
+	it("inserts packed XYZ coordinates into a populated tree", () => {
+
+		const octree = new PointOctree<string>(box.min, box.max, 0.25, 1, 1);
+		const boundary = new Vector3(0.25, 0.25, 0.25);
+		const outer = new Vector3(1.25, 1.25, 1.25);
+		const origin = new Vector3(0, 0, 0);
+		const positions = new Float32Array([
+			0.25, 0.25, 0.25,
+			1.25, 1.25, 1.25,
+			0, 0, 0,
+			1.5, 0, 0,
+			NaN, 0, 0,
+			0.25, 0.25, 0.25
+		]);
+
+		octree.set(boundary, "old");
+		assert.equal(octree.setAll(positions, "new"), 4);
+		positions.fill(0);
+
+		assert.equal(octree.countPoints(), 3);
+		assert.equal(octree.getDepth(), 1);
+		assert.deepEqual(octree.children?.map(child => child.data?.points.length ?? 0), [2, 0, 0, 0, 0, 0, 0, 1]);
+		assert.equal(octree.get(boundary), "new");
+		assert.equal(octree.get(outer), "new");
+		assert.equal(octree.get(new Vector3(1.5, 0, 0)), null);
+		assert.equal(octree.remove(origin), "new");
+		assert.equal(octree.countPoints(), 2);
+
+	});
+
+	it("accepts complete triples from plain arrays at depth zero", () => {
+
+		const octree = new PointOctree<number>(box.min, box.max, 0, 1, 0);
+
+		assert.equal(octree.setAll([], 1), 0);
+		assert.equal(octree.setAll([0, 0, 0, 1, 1, 1, 0, 0], 2), 2);
+		assert.equal(octree.countPoints(), 2);
+		assert.equal(octree.getDepth(), 0);
+
+	});
+
 	it("can remove a point", () => {
 
 		const octree = new PointOctree(box.min, box.max, 0.0, 1, 1);

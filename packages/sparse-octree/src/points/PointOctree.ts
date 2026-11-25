@@ -73,7 +73,58 @@ function countPoints<T>(octant: PointOctant<T>): number {
 }
 
 /**
- * Recursively adds a point to the octree.
+ * Finds the first child containing a point inside its parent octant.
+ *
+ * @param point - A point inside the parent octant, including its bias.
+ * @param children - The child octants in the standard layout.
+ * @param bias - The octant boundary bias.
+ * @return The containing child, or null if no child contains the point.
+ */
+
+function findContainingChild<T>(point: Vector3Like, children: PointOctant<T>[], bias: number): PointOctant<T> | null {
+
+	// In the standard layout the lower half of each axis comes first, including the overlap.
+	const first = children[0];
+
+	if(first === undefined) {
+
+		return null;
+
+	}
+
+	const mid = first.max;
+
+	const index = (
+		(point.x > mid.x + bias ? 4 : 0) |
+		(point.y > mid.y + bias ? 2 : 0) |
+		(point.z > mid.z + bias ? 1 : 0)
+	);
+
+	const child = children[index];
+
+	if(child !== undefined && child.contains(point, bias)) {
+
+		return child;
+
+	}
+
+	// Non-finite split planes can prevent direct selection.
+	for(let i = 0; i < children.length; ++i) {
+
+		if(children[i].contains(point, bias)) {
+
+			return children[i];
+
+		}
+
+	}
+
+	return null;
+
+}
+
+/**
+ * Adds a point to the octree.
  *
  * @param point - A point.
  * @param data - The data that belongs to the point.
@@ -86,53 +137,50 @@ function countPoints<T>(octant: PointOctant<T>): number {
 function set<T>(point: Vector3Like, data: T, octree: PointOctree<T>, octant: PointOctant<T> | null,
 	depth: number): boolean {
 
-	if(octant === null || !octant.contains(point, octree.getBias())) {
+	const bias = octree.getBias();
+
+	if(octant === null || !octant.contains(point, bias)) {
 
 		return false;
 
 	}
 
-	let children = octant.children;
+	const maxPoints = octree.getMaxPoints();
+	const maxDepth = octree.getMaxDepth();
 
-	if(children === null) {
+	while(octant !== null) {
 
-		const pointData = octant.data ??= new PointData<T>();
-		const points = pointData.points;
+		if(octant.children === null) {
 
-		for(let i = 0, l = points.length; i < l; ++i) {
+			const pointData = octant.data ??= new PointData<T>();
+			const points = pointData.points;
 
-			if(Vector3.equals(points[i], point)) {
+			for(let i = 0, l = points.length; i < l; ++i) {
 
-				pointData.data[i] = data;
+				if(Vector3.equals(points[i], point)) {
+
+					pointData.data[i] = data;
+					return true;
+
+				}
+
+			}
+
+			if(points.length < maxPoints || depth === maxDepth) {
+
+				points.push(Vector3.from(point));
+				pointData.data.push(data);
 				return true;
 
 			}
 
-		}
-
-		if(points.length < octree.getMaxPoints() || depth === octree.getMaxDepth()) {
-
-			points.push(Vector3.from(point));
-			pointData.data.push(data);
-			return true;
+			octant.split();
+			octant.redistribute(bias);
 
 		}
 
-		octant.split();
-		octant.redistribute(octree.getBias());
-		children = octant.children;
-
-	}
-
-	++depth;
-
-	for(let i = 0, l = children!.length; i < l; ++i) {
-
-		if(set(point, data, octree, children![i] as PointOctant<T>, depth)) {
-
-			return true;
-
-		}
+		octant = findContainingChild(point, octant.children as PointOctant<T>[], bias);
+		++depth;
 
 	}
 
@@ -706,6 +754,35 @@ export class PointOctree<T = unknown> extends Octree<PointOctant<T>> {
 	set(point: Vector3Like, data: T): boolean {
 
 		return set(point, data, this, this.root, 0);
+
+	}
+
+	/**
+	 * Inserts points from packed XYZ coordinates, associating the same data with each point.
+	 *
+	 * @remarks Like {@link set}, this skips points outside the tree's biased bounds and replaces data at existing
+	 * positions. Coordinates are copied into the tree. Incomplete trailing data is ignored.
+	 * @param positions - An array-like sequence of consecutive XYZ triples.
+	 * @param data - The data to associate with every point.
+	 * @return The number of accepted triples, including those that replace existing data.
+	 */
+
+	setAll(positions: ArrayLike<number>, data: T): number {
+
+		const point = new Vector3();
+		let accepted = 0;
+
+		for(let i = 0, l = positions.length; i + 2 < l; i += 3) {
+
+			if(set(point.set(positions[i], positions[i + 1], positions[i + 2]), data, this, this.root, 0)) {
+
+				++accepted;
+
+			}
+
+		}
+
+		return accepted;
 
 	}
 

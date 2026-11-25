@@ -9,7 +9,6 @@ import {
 	Points,
 	PointsMaterial,
 	Scene,
-	Vector3,
 	WebGLRenderer
 } from "three";
 
@@ -117,7 +116,6 @@ window.addEventListener("load", () => {
 
 	// Octree
 
-	const v = new Vector3();
 	const bbox = new Box3();
 	bbox.setFromObject(scene);
 
@@ -130,11 +128,7 @@ window.addEventListener("load", () => {
 		const p = points.children[i] as Points;
 		const array = p.geometry.getAttribute("position").array;
 
-		for(let j = 0, l = array.length; j < l; j += 3) {
-
-			octree.set(v.fromArray(array, j), p);
-
-		}
+		octree.setAll(array, p);
 
 	}
 
