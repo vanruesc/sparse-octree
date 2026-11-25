@@ -77,9 +77,10 @@ export class FrustumCuller<T> {
 	 * Constructs a new octree culler.
 	 *
 	 * @param octree - An octree.
+	 * @param capacity - The maximum number of octants to highlight.
 	 */
 
-	constructor(octree: Octree<T>) {
+	constructor(octree: Octree<T>, capacity: number) {
 
 		this.octree = octree;
 		this.cullCamera = new PerspectiveCamera(20, 1.77, 0.2, 2);
@@ -93,9 +94,11 @@ export class FrustumCuller<T> {
 				color: 0xccff00,
 				opacity: 0.75
 			}),
-			1000
+			capacity
 		);
 
+		this.mesh.count = 0;
+		this.mesh.frustumCulled = false;
 		this.mesh.visible = false;
 		this.cameraHelper.visible = false;
 		this.enabled = false;
@@ -112,6 +115,21 @@ export class FrustumCuller<T> {
 	getMesh(): Mesh {
 
 		return this.mesh;
+
+	}
+
+	/**
+	 * Switches to another octree and refreshes visible highlights.
+	 *
+	 * @param octree - The octree to cull.
+	 */
+
+	setOctree(octree: Octree<T>): void {
+
+		this.octree = octree;
+		this.mesh.count = 0;
+		this.time = "";
+		this.cull();
 
 	}
 

@@ -33,7 +33,7 @@ export class OctreeRaycaster<T> extends Raycaster implements EventListenerObject
 	 * An octree.
 	 */
 
-	octree: Octree<T>;
+	private octree: Octree<T>;
 
 	/**
 	 * A DOM element.
@@ -116,6 +116,20 @@ export class OctreeRaycaster<T> extends Raycaster implements EventListenerObject
 	getMesh(): Mesh {
 
 		return this.mesh;
+
+	}
+
+	/**
+	 * Switches to another octree and clears highlights from the previous tree.
+	 *
+	 * @param octree - The octree to raycast.
+	 */
+
+	setOctree(octree: Octree<T>): void {
+
+		this.octree = octree;
+		this.mesh.count = 0;
+		this.time = "";
 
 	}
 

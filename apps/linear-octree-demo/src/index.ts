@@ -26,7 +26,7 @@ window.addEventListener("load", () => {
 	});
 
 	renderer.debug.checkShaderErrors = (window.location.hostname === "localhost");
-	renderer.setClearColor(0x000000, 0);
+	renderer.setPixelRatio(window.devicePixelRatio);
 
 	const container = document.querySelector(".viewport")!;
 	container.append(renderer.domElement);
@@ -57,37 +57,15 @@ window.addEventListener("load", () => {
 
 	// Octree
 
-	const keyDesign = new KeyDesign(3, 3, 3);
-	const bounds = new Box3();
-	bounds.min.set(-1, -1, -1);
-	bounds.max.set(1, 1, 1);
-	// Alternative:
-	// const cellSize = new Vector3(0.25, 0.25, 0.25);
-	// const bounds = keyDesign.calculateBounds(cellSize, new Box3());
+	const maxBits = 4;
+	const draftBounds = new Box3();
+	draftBounds.min.set(-1, -1, -1);
+	draftBounds.max.set(1, 1, 1);
 
-	const octree = new Octree<number>(bounds, keyDesign);
+	let octree = new Octree<number>(draftBounds, new KeyDesign(3, 3, 3));
 	console.log(octree);
 
-	function fillOctree() {
-
-		const box = new Box3();
-		keyDesign.getMinKeyCoordinates(box.min);
-		keyDesign.getMaxKeyCoordinates(box.max);
-
-		console.time("Filling octree");
-
-		// Populate all cells for demo purposes.
-		for(const key of keyDesign.keyRange(box.min, box.max)) {
-
-			octree.set(key, 0, Math.random());
-
-		}
-
-		console.timeEnd("Filling octree");
-
-	}
-
-	fillOctree();
+	fillOctree(octree);
 
 	// Octree Helper
 
@@ -101,13 +79,6 @@ window.addEventListener("load", () => {
 
 	scene.add(octreeHelper);
 
-	keyDesign.addEventListener(KeyDesign.EVENT_CHANGE, () => {
-
-		fillOctree();
-		octreeHelper.update();
-
-	});
-
 	// Raycasting
 
 	const octreeRaycaster = new OctreeRaycaster(octree, camera, renderer.domElement);
@@ -115,7 +86,7 @@ window.addEventListener("load", () => {
 
 	// Frustum culling
 
-	const frustumCuller = new FrustumCuller(octree);
+	const frustumCuller = new FrustumCuller(octree, 2 ** (3 * maxBits));
 	scene.add(frustumCuller.getCameraHelper());
 	scene.add(frustumCuller.getMesh());
 
@@ -127,43 +98,57 @@ window.addEventListener("load", () => {
 	octreeRaycaster.registerOptions(folder);
 	frustumCuller.registerOptions(folder);
 
-	const maxLevels = 4;
 	const params = {
-		"level mask": maxLevels + 1,
+		"level mask": maxBits + 1,
 		"bits": {
-			"x": keyDesign.x,
-			"y": keyDesign.y,
-			"z": keyDesign.z
+			"x": octree.keyDesign.x,
+			"y": octree.keyDesign.y,
+			"z": octree.keyDesign.z
 		}
 	};
 
-	let subfolder = folder.addFolder({ title: "Key Design", expanded: false });
-	subfolder.addBinding(params.bits, "x", { min: 0, max: maxLevels, step: 1 })
-		.on("change", () => keyDesign.set(params.bits.x, params.bits.y, params.bits.z));
-	subfolder.addBinding(params.bits, "y", { min: 0, max: maxLevels, step: 1 })
-		.on("change", () => keyDesign.set(params.bits.x, params.bits.y, params.bits.z));
-	subfolder.addBinding(params.bits, "z", { min: 0, max: maxLevels, step: 1 })
-		.on("change", () => keyDesign.set(params.bits.x, params.bits.y, params.bits.z));
+	const axes = ["x", "y", "z"] as const;
+	const keyFolder = folder.addFolder({ title: "Key Design", expanded: false });
 
-	subfolder = folder.addFolder({ title: "Octree Helper" });
-	subfolder.addBinding(octreeHelper, "visible");
+	for(const axis of axes) {
 
-	subfolder.addBinding(params, "level mask", { min: 0, max: maxLevels + 1, step: 1 }).on("change", () => {
+		keyFolder.addBinding(params.bits, axis, { min: 0, max: maxBits, step: 1 }).on("change", updateKeyDesign);
 
-		const mask = params["level mask"];
-		const levels = octreeHelper.children.length;
+	}
 
-		for(let i = 0, l = levels; i < l; ++i) {
+	const boundsFolder = folder.addFolder({ title: "Bounds", expanded: false });
+	for(const edge of ["min", "max"] as const) {
 
-			octreeHelper.children[i].visible = (mask >= levels || mask === i);
+		for(const axis of axes) {
+
+			boundsFolder.addBinding(draftBounds[edge], axis, { label: `${edge} ${axis.toUpperCase()}`, format: String })
+				.on("change", updateBoundsButton);
 
 		}
 
+	}
+
+	const recreateButton = boundsFolder.addButton({ title: "Recreate octree" }).on("click", () => {
+
+		const { x, y, z } = params.bits;
+		const tree = new Octree<number>(draftBounds, new KeyDesign(x, y, z));
+		fillOctree(tree);
+		octree = tree;
+		octreeHelper.octree = tree;
+		octreeHelper.update();
+		applyLevelMask();
+		octreeRaycaster.setOctree(tree);
+		frustumCuller.setOctree(tree);
+
 	});
+
+	const helperFolder = folder.addFolder({ title: "Octree Helper" });
+	helperFolder.addBinding(octreeHelper, "visible");
+	helperFolder.addBinding(params, "level mask", { min: 0, max: maxBits + 1, step: 1 }).on("change", applyLevelMask);
 
 	// Resize Handler
 
-	function onResize() {
+	function onResize(): void {
 
 		const width = container.clientWidth, height = container.clientHeight;
 		camera.aspect = width / height;
@@ -178,12 +163,89 @@ window.addEventListener("load", () => {
 
 	// Render Loop
 
-	requestAnimationFrame(function render(timestamp: number): void {
+	renderer.setAnimationLoop((timestamp) => {
 
 		controls.update(timestamp);
 		renderer.render(scene, camera);
-		requestAnimationFrame(render);
 
 	});
+
+	// #region Helpers
+
+	/**
+	 * Populates every leaf cell for the demo.
+	 *
+	 * @param tree - The octree to populate.
+	 */
+
+	function fillOctree(tree: Octree<number>): void {
+
+		const keyDesign = tree.keyDesign;
+		const box = new Box3();
+		keyDesign.getMinKeyCoordinates(box.min);
+		keyDesign.getMaxKeyCoordinates(box.max);
+
+		console.time("Filling octree");
+
+		for(const key of keyDesign.keyRange(box.min, box.max)) {
+
+			tree.set(key, 0, Math.random());
+
+		}
+
+		console.timeEnd("Filling octree");
+
+	}
+
+	/**
+	 * Shows the selected octree level or all levels when the mask exceeds the last level.
+	 */
+
+	function applyLevelMask(): void {
+
+		const mask = params["level mask"];
+		const levels = octreeHelper.children.length;
+
+		for(let i = 0, l = levels; i < l; ++i) {
+
+			octreeHelper.children[i].visible = (mask >= levels || mask === i);
+
+		}
+
+	}
+
+	/**
+	 * Applies the configured key design, refills the octree, and refreshes the helper.
+	 */
+
+	function updateKeyDesign(): void {
+
+		const { x, y, z } = params.bits;
+		octree.keyDesign.set(x, y, z);
+		fillOctree(octree);
+		octreeHelper.update();
+		applyLevelMask();
+
+	}
+
+	/**
+	 * Enables recreation only when every axis has a finite, positive extent.
+	 */
+
+	function updateBoundsButton(): void {
+
+		const valid = axes.every((axis) => {
+
+			const extent = draftBounds.max[axis] - draftBounds.min[axis];
+			return Number.isFinite(extent) && extent > 0;
+
+		});
+
+		recreateButton.disabled = !valid;
+		recreateButton.title = valid ? "Recreate octree" : "Each min must be below its max";
+
+	}
+
+	// #endregion
 
 });
