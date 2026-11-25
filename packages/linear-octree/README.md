@@ -3,7 +3,7 @@
 [![CI](https://github.com/vanruesc/sparse-octree/actions/workflows/ci.yml/badge.svg)](https://github.com/vanruesc/sparse-octree/actions/workflows/ci.yml)
 [![Version](https://badgen.net/npm/v/linear-octree?color=green)](https://www.npmjs.com/package/linear-octree)
 
-A sparse, linear octree data structure.
+A sparse, linear octree data structure. For a pointer-based implementation see [sparse-octree](https://github.com/vanruesc/sparse-octree/packages/sparse-octree).
 
 *[Demo](https://vanruesc.github.io/sparse-octree/linear-octree/demo/)&ensp;&middot;&ensp;[Documentation](https://vanruesc.github.io/sparse-octree/linear-octree/docs/)*
 
@@ -26,6 +26,7 @@ const bounds = {
 	min: { x: -1, y: -1, z: -1 },
 	max: { x: 1, y: 1, z: 1 }
 };
+
 // Alternatively, derive the bounds from a cell size.
 // keyDesign.calculateBounds({ x: 1, y: 1, z: 1 }, bounds);
 

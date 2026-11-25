@@ -3,7 +3,7 @@
 [![CI](https://github.com/vanruesc/sparse-octree/actions/workflows/ci.yml/badge.svg)](https://github.com/vanruesc/sparse-octree/actions/workflows/ci.yml)
 [![Version](https://badgen.net/npm/v/sparse-octree?color=green)](https://www.npmjs.com/package/sparse-octree)
 
-A sparse, pointer-based octree data structure.
+A sparse, pointer-based octree data structure. For a linear implementation see [linear-octree](https://github.com/vanruesc/sparse-octree/packages/linear-octree).
 
 *[Demo](https://vanruesc.github.io/sparse-octree/demo/)&ensp;&middot;&ensp;[Sandbox](https://codesandbox.io/s/sparse-octree-3yn8o)&ensp;&middot;&ensp;[Documentation](https://vanruesc.github.io/sparse-octree/docs/)*
 
@@ -46,14 +46,6 @@ hit?.data; // => myData
 octree.remove(p2);
 octree.get(p2); // => null
 ```
-
-`raycastClosest()` returns `null` if there is no hit. Use `raycast()` to get all hits, nearest first.
-
-Bounds and points accept any object with numeric `x`, `y`, and `z` coordinates. The tree copies the constructor
-bounds and stored points. Query results expose coordinates, which you can copy into your rendering framework's vectors.
-Point raycasts expect a unit direction. Three.js vectors and raycasters can still be supplied directly.
-
-Use an `intersectsBox(box)` method to cull nodes. The supplied box exposes `min` and `max` coordinates.
 
 ##### Custom Octrees
 
