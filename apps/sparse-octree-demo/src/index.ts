@@ -205,11 +205,10 @@ window.addEventListener("load", () => {
 
 	// Render Loop
 
-	requestAnimationFrame(function render(timestamp: number): void {
+	renderer.setAnimationLoop((timestamp) => {
 
 		controls.update(timestamp);
 		renderer.render(scene, camera);
-		requestAnimationFrame(render);
 
 	});
 
