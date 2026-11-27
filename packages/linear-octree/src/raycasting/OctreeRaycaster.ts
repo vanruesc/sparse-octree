@@ -37,12 +37,12 @@ const v = /* @__PURE__ */ new Vector3();
  * @param result - An array to be filled with the intersecting octants.
  */
 
-function raycastOctant<T>(octree: Octree<T>, octant: IntermediateOctant<T>, ray: RayLike,
+function raycastOctant<T>(octree: Octree<T>, octant: IntermediateOctant<T> | null, ray: RayLike,
 	keyX: number, keyY: number, keyZ: number, level: number,
 	tx0: number, ty0: number, tz0: number, tx1: number, ty1: number, tz1: number,
 	result: OctantWrapper<T>[]): void {
 
-	if(tx1 < 0 || ty1 < 0 || tz1 < 0.0) {
+	if(octant === null || tx1 < 0 || ty1 < 0 || tz1 < 0.0) {
 
 		return;
 
@@ -78,11 +78,16 @@ function raycastOctant<T>(octree: Octree<T>, octant: IntermediateOctant<T>, ray:
 
 	// Parallel slabs have infinite endpoints. Use the split plane of the stretched traversal grid.
 	const txm = (direction.x === 0.0) ?
-		((origin.x < min.x + (2 * keyX + 1) * halfCells * leafSize.x) ? Infinity : -Infinity) : 0.5 * (tx0 + tx1);
+		((origin.x < min.x + (2 * keyX + 1) * halfCells * leafSize.x) ? Infinity : -Infinity) :
+		0.5 * (tx0 + tx1);
+
 	const tym = (direction.y === 0.0) ?
-		((origin.y < min.y + (2 * keyY + 1) * halfCells * leafSize.y) ? Infinity : -Infinity) : 0.5 * (ty0 + ty1);
+		((origin.y < min.y + (2 * keyY + 1) * halfCells * leafSize.y) ? Infinity : -Infinity) :
+		0.5 * (ty0 + ty1);
+
 	const tzm = (direction.z === 0.0) ?
-		((origin.z < min.z + (2 * keyZ + 1) * halfCells * leafSize.z) ? Infinity : -Infinity) : 0.5 * (tz0 + tz1);
+		((origin.z < min.z + (2 * keyZ + 1) * halfCells * leafSize.z) ? Infinity : -Infinity) :
+		0.5 * (tz0 + tz1);
 
 	let currentOctant = findEntryOctant(tx0, ty0, tz0, txm, tym, tzm);
 
@@ -92,149 +97,54 @@ function raycastOctant<T>(octree: Octree<T>, octant: IntermediateOctant<T>, ray:
 	while(currentOctant < 8) {
 
 		const i = flags.value ^ currentOctant;
-		const childExists = ((children & (1 << i | 0)) !== 0);
 		const offset = layout[i];
-
 		v.set(keyX + offset[0], keyY + offset[1], keyZ + offset[2]);
 
-		let child = null;
-
-		if(childExists) {
-
-			child = grid.get(keyDesign.packKey(v.x, v.y, v.z)) as IntermediateOctant<T>;
-
-		}
+		const childExists = ((children & (1 << i | 0)) !== 0);
+		const child = childExists ? grid.get(keyDesign.packKey(v.x, v.y, v.z)) as IntermediateOctant<T> : null;
 
 		switch(currentOctant) {
 
-			case 0: {
-
-				if(child !== null) {
-
-					raycastOctant(
-						octree, child, ray, v.x, v.y, v.z, level,
-						tx0, ty0, tz0, txm, tym, tzm, result
-					);
-
-				}
-
+			case 0:
+				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, tx0, ty0, tz0, txm, tym, tzm, result);
 				currentOctant = findNextOctant(currentOctant, txm, tym, tzm);
 				break;
 
-			}
-
-			case 1: {
-
-				if(child !== null) {
-
-					raycastOctant(
-						octree, child, ray, v.x, v.y, v.z, level,
-						tx0, ty0, tzm, txm, tym, tz1, result
-					);
-
-				}
-
+			case 1:
+				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, tx0, ty0, tzm, txm, tym, tz1, result);
 				currentOctant = findNextOctant(currentOctant, txm, tym, tz1);
 				break;
 
-			}
-
-			case 2: {
-
-				if(child !== null) {
-
-					raycastOctant(
-						octree, child, ray, v.x, v.y, v.z, level,
-						tx0, tym, tz0, txm, ty1, tzm, result
-					);
-
-				}
-
+			case 2:
+				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, tx0, tym, tz0, txm, ty1, tzm, result);
 				currentOctant = findNextOctant(currentOctant, txm, ty1, tzm);
 				break;
 
-			}
-
-			case 3: {
-
-				if(child !== null) {
-
-					raycastOctant(
-						octree, child, ray, v.x, v.y, v.z, level,
-						tx0, tym, tzm, txm, ty1, tz1, result
-					);
-
-				}
-
+			case 3:
+				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, tx0, tym, tzm, txm, ty1, tz1, result);
 				currentOctant = findNextOctant(currentOctant, txm, ty1, tz1);
 				break;
 
-			}
-
-			case 4: {
-
-				if(child !== null) {
-
-					raycastOctant(
-						octree, child, ray, v.x, v.y, v.z, level,
-						txm, ty0, tz0, tx1, tym, tzm, result
-					);
-
-				}
-
+			case 4:
+				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, txm, ty0, tz0, tx1, tym, tzm, result);
 				currentOctant = findNextOctant(currentOctant, tx1, tym, tzm);
 				break;
 
-			}
-
-			case 5: {
-
-				if(child !== null) {
-
-					raycastOctant(
-						octree, child, ray, v.x, v.y, v.z, level,
-						txm, ty0, tzm, tx1, tym, tz1, result
-					);
-
-				}
-
+			case 5:
+				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, txm, ty0, tzm, tx1, tym, tz1, result);
 				currentOctant = findNextOctant(currentOctant, tx1, tym, tz1);
 				break;
 
-			}
-
-			case 6: {
-
-				if(child !== null) {
-
-					raycastOctant(
-						octree, child, ray, v.x, v.y, v.z, level,
-						txm, tym, tz0, tx1, ty1, tzm, result
-					);
-
-				}
-
+			case 6:
+				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, txm, tym, tz0, tx1, ty1, tzm, result);
 				currentOctant = findNextOctant(currentOctant, tx1, ty1, tzm);
 				break;
 
-			}
-
-			case 7: {
-
-				if(child !== null) {
-
-					raycastOctant(
-						octree, child, ray, v.x, v.y, v.z, level,
-						txm, tym, tzm, tx1, ty1, tz1, result
-					);
-
-				}
-
+			case 7:
+				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, txm, tym, tzm, tx1, ty1, tz1, result);
 				// Far top right octant: no other octants can be reached from here.
 				currentOctant = 8;
 				break;
-
-			}
 
 		}
 
