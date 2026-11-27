@@ -2,8 +2,8 @@
 
 ## Working in this repository
 
-- Inspect the relevant source code, tests, and documentation before making changes. Follow nearby conventions and keep
-  changes focused on the request.
+- Inspect the relevant source code, tests, and documentation before making changes. Follow nearby conventions,
+  Keep changes focused and avoid unrelated refactoring.
 - Add JSDoc to new classes, class members, and functions, including private members and file-local helpers. Match the
   surrounding style and explain parameters, return values, and assumptions where they need clarification.
 - Do not edit `package.json` unless the user explicitly asks for it.
