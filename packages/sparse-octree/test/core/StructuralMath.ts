@@ -10,6 +10,7 @@ it("copies input coordinates and supports plain vectors, rays, and cull intersec
 	const p = { x: 0, y: 0, z: 0 };
 	octree.set(p, "center");
 	octree.set({ x: -0.5, y: -0.5, z: -0.5 }, "other");
+	octree.set({ x: 0.5, y: 0.5, z: 0.5 }, "upper");
 
 	min.x = -10;
 	max.y = 10;
@@ -23,7 +24,7 @@ it("copies input coordinates and supports plain vectors, rays, and cull intersec
 
 	const intersector: BoxIntersector = { intersectsBox: box => box.max.x > 0 };
 	assert.deepEqual(octree.cull(intersector), [...octree.leaves(intersector)]);
-	assert.equal(octree.cull(intersector).length, 4);
+	assert.deepEqual(octree.cull(intersector).map(node => node.data?.data), [["upper"]]);
 
 	const raycaster: RaycasterLike = {
 		ray: { origin: { x: 0, y: 0, z: 2 }, direction: { x: 0, y: 0, z: -1 } },
