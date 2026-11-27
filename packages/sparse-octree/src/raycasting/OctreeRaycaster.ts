@@ -66,45 +66,47 @@ function raycastOctant(node: Node, ray: RayLike, tx0: number, ty0: number, tz0: 
 	// If the second value is the greatest, the fifth one will be returned, etc.
 	while(currentOctant < 8) {
 
+		const child = c[currentOctant ^ f];
+
 		switch(currentOctant) {
 
 			case 0:
-				raycastOctant(c[f], ray, tx0, ty0, tz0, txm, tym, tzm, result);
+				raycastOctant(child, ray, tx0, ty0, tz0, txm, tym, tzm, result);
 				currentOctant = findNextOctant(currentOctant, txm, tym, tzm);
 				break;
 
 			case 1:
-				raycastOctant(c[f ^ 1], ray, tx0, ty0, tzm, txm, tym, tz1, result);
+				raycastOctant(child, ray, tx0, ty0, tzm, txm, tym, tz1, result);
 				currentOctant = findNextOctant(currentOctant, txm, tym, tz1);
 				break;
 
 			case 2:
-				raycastOctant(c[f ^ 2], ray, tx0, tym, tz0, txm, ty1, tzm, result);
+				raycastOctant(child, ray, tx0, tym, tz0, txm, ty1, tzm, result);
 				currentOctant = findNextOctant(currentOctant, txm, ty1, tzm);
 				break;
 
 			case 3:
-				raycastOctant(c[f ^ 3], ray, tx0, tym, tzm, txm, ty1, tz1, result);
+				raycastOctant(child, ray, tx0, tym, tzm, txm, ty1, tz1, result);
 				currentOctant = findNextOctant(currentOctant, txm, ty1, tz1);
 				break;
 
 			case 4:
-				raycastOctant(c[f ^ 4], ray, txm, ty0, tz0, tx1, tym, tzm, result);
+				raycastOctant(child, ray, txm, ty0, tz0, tx1, tym, tzm, result);
 				currentOctant = findNextOctant(currentOctant, tx1, tym, tzm);
 				break;
 
 			case 5:
-				raycastOctant(c[f ^ 5], ray, txm, ty0, tzm, tx1, tym, tz1, result);
+				raycastOctant(child, ray, txm, ty0, tzm, tx1, tym, tz1, result);
 				currentOctant = findNextOctant(currentOctant, tx1, tym, tz1);
 				break;
 
 			case 6:
-				raycastOctant(c[f ^ 6], ray, txm, tym, tz0, tx1, ty1, tzm, result);
+				raycastOctant(child, ray, txm, tym, tz0, tx1, ty1, tzm, result);
 				currentOctant = findNextOctant(currentOctant, tx1, ty1, tzm);
 				break;
 
 			case 7:
-				raycastOctant(c[f ^ 7], ray, txm, tym, tzm, tx1, ty1, tz1, result);
+				raycastOctant(child, ray, txm, tym, tzm, tx1, ty1, tz1, result);
 				// Far top right octant. No other octants can be reached from here.
 				currentOctant = 8;
 				break;
