@@ -439,53 +439,31 @@ describe("PointOctree", () => {
 
 	});
 
-	it("retrieves leaves when octree is small", () => {
+	it("retrieves points from leaves before and after subdivision", () => {
 
-		const octree = new PointOctree(box.min, box.max);
+		for(const { count, subdivided } of [{ count: 3, subdivided: false }, { count: 12, subdivided: true }]) {
 
-		octree.set(new Vector3(0.0, 0, 0), data0);
-		octree.set(new Vector3(0.1, 0, 0), data1);
-		octree.set(new Vector3(0.2, 0, 0), data2);
+			const octree = new PointOctree(box.min, box.max);
 
-		const found = [];
+			for(let i = 0; i < count; ++i) {
 
-		for(const node of octree.leaves()) {
-
-			if(node.data !== null && node.data.points !== null) {
-
-				found.push(...node.data.points);
+				octree.set(new Vector3(i / count, 0, 0), data0);
 
 			}
 
-		}
+			assert.equal(octree.children !== null, subdivided);
 
-		assert.equal(found.length, 3, "should find 3 points");
+			let found = 0;
 
-	});
+			for(const node of octree.leaves()) {
 
-	it("retrieves leaves when octree is large", () => {
-
-		const octree = new PointOctree(box.min, box.max);
-
-		for(let i = 0; i < 100; i++) {
-
-			octree.set(new Vector3(i / 100, 0, 0), data0);
-
-		}
-
-		const found = [];
-
-		for(const node of octree.leaves()) {
-
-			if(node.data !== null && node.data.points !== null) {
-
-				found.push(...node.data.points);
+				found += node.data?.points.length ?? 0;
 
 			}
 
-		}
+			assert.equal(found, count);
 
-		assert.equal(found.length, 100, "should find 100 points");
+		}
 
 	});
 
@@ -509,7 +487,7 @@ describe("PointOctree", () => {
 
 	});
 
-	it("raycasts points within the threshold in adjacent octants", () => {
+	it("uses the current ray and threshold when raycasting adjacent octants", () => {
 
 		for(const maxPoints of [8, 1]) {
 
@@ -521,8 +499,13 @@ describe("PointOctree", () => {
 			raycaster.params.Points.threshold = 0.2;
 
 			// A remains within the threshold even when subdivision separates it from the ray.
-			const result = octree.raycast(raycaster);
-			assert.deepEqual(result.map(point => point.data), ["A"]);
+			assert.deepEqual(octree.raycast(raycaster).map(point => point.data), ["A"]);
+
+			raycaster.params.Points.threshold = 0.01;
+			assert.deepEqual(octree.raycast(raycaster), []);
+
+			raycaster.ray.origin.set(0.75, 0.75, 2);
+			assert.deepEqual(octree.raycast(raycaster).map(point => point.data), ["B"]);
 
 		}
 
@@ -559,25 +542,6 @@ describe("PointOctree", () => {
 
 		const result = octree.raycast(raycaster);
 		assert.deepEqual(result.map(point => point.data), ["A"]);
-
-	});
-
-	it("uses the current ray and threshold across repeated raycasts", () => {
-
-		const octree = new PointOctree<string>(box.min, box.max, 0, 1, 8);
-		octree.set(new Vector3(0.05, -0.5, 0), "A");
-		octree.set(new Vector3(0.75, 0.75, 0.75), "B");
-
-		const raycaster = new Raycaster(new Vector3(-0.05, -0.5, 2), new Vector3(0, 0, -1));
-		raycaster.params.Points.threshold = 0.2;
-		assert.deepEqual(octree.raycast(raycaster).map(point => point.data), ["A"]);
-
-		raycaster.params.Points.threshold = 0.01;
-		assert.deepEqual(octree.raycast(raycaster), []);
-
-		const otherRaycaster = new Raycaster(new Vector3(0.75, 0.75, 2), new Vector3(0, 0, -1));
-		otherRaycaster.params.Points.threshold = 0.01;
-		assert.deepEqual(octree.raycast(otherRaycaster).map(point => point.data), ["B"]);
 
 	});
 
