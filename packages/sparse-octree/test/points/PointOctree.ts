@@ -52,6 +52,7 @@ describe("PointOctree", () => {
 		const boundary = new Vector3(0.25, 0.25, 0.25);
 		const outer = new Vector3(1.25, 1.25, 1.25);
 		const origin = new Vector3(0, 0, 0);
+
 		const positions = new Float32Array([
 			0.25, 0.25, 0.25,
 			1.25, 1.25, 1.25,
@@ -67,7 +68,12 @@ describe("PointOctree", () => {
 
 		assert.equal(octree.countPoints(), 3);
 		assert.equal(octree.getDepth(), 1);
-		assert.deepEqual(octree.children?.map(child => child.data?.points.length ?? 0), [2, 0, 0, 0, 0, 0, 0, 1]);
+
+		assert.deepEqual(
+			octree.children?.map(child => child?.data?.points.length ?? null),
+			[2, null, null, null, null, null, null, 1]
+		);
+
 		assert.equal(octree.get(boundary), "new");
 		assert.equal(octree.get(outer), "new");
 		assert.equal(octree.get(new Vector3(1.5, 0, 0)), null);
@@ -129,6 +135,18 @@ describe("PointOctree", () => {
 
 		assert.equal(octree.getDepth(), 1, "should split octants when necessary");
 		assert.equal(octree.countPoints(), 2, "should not lose any points during a split");
+
+	});
+
+	it("skips unallocated child slots when finding ray intersections", () => {
+
+		const octree = new PointOctree(box.min, box.max, 0, 1, 1);
+		octree.set(new Vector3(0.75, 0.75, 0.75), data0);
+		octree.set(new Vector3(0.75, -0.75, -0.75), data1);
+		const raycaster = new Raycaster(new Vector3(-2, -0.75, -0.75), new Vector3(1, 0, 0));
+
+		assert.equal(octree.children?.[0], null);
+		assert.deepEqual(octree.getIntersectingNodes(raycaster), [octree.children?.[4]]);
 
 	});
 
