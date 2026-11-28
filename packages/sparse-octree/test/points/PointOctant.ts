@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { Box3, Vector3 } from "three";
-import { PointOctant } from "sparse-octree";
+import { PointData, PointOctant } from "sparse-octree";
 
 const box = new Box3(
 	new Vector3(-1, -1, -1),
@@ -13,6 +13,25 @@ describe("PointOctant", () => {
 	it("can be instantiated", () => {
 
 		assert.doesNotThrow(() => new PointOctant(box.min, box.max));
+
+	});
+
+	it("allocates children when points are redistributed after a split", () => {
+
+		const octant = new PointOctant<string>(box.min, box.max);
+		const point = new Vector3(0.5, 0.5, 0.5);
+		const pointData = new PointData<string>();
+		pointData.points.push(point);
+		pointData.data.push("point");
+		octant.data = pointData;
+
+		octant.split();
+		assert.deepEqual<unknown>(octant.children, [null, null, null, null, null, null, null, null]);
+		assert.equal(octant.data, pointData);
+
+		octant.redistribute();
+		assert.equal(octant.data, null);
+		assert.deepEqual(octant.children?.[7]?.data, pointData);
 
 	});
 
