@@ -171,10 +171,10 @@ export class PointOctant<T = unknown> extends Octant<PointData<T>, null> {
 	 *
 	 * Has no effect if there are no points or if this octant has no children.
 	 *
-	 * @param bias - A proximity threshold.
+	 * @param bias - A proximity threshold. Default is `0`.
 	 */
 
-	redistribute(bias: number): void {
+	redistribute(bias = 0): void {
 
 		const pointData = this.data;
 
