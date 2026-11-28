@@ -23,11 +23,11 @@ function getDepth(node: Node): number {
 
 		for(let i = 0, l = children.length; i < l; ++i) {
 
-			const d = 1 + getDepth(children[i]);
+			const child = children[i];
 
-			if(d > result) {
+			if(child !== null) {
 
-				result = d;
+				result = Math.max(result, 1 + getDepth(child));
 
 			}
 
@@ -61,7 +61,13 @@ function cull(node: Node, intersector: BoxIntersector, result: Node[]): void {
 
 		for(let i = 0, l = children.length; i < l; ++i) {
 
-			cull(children[i], intersector, result);
+			const child = children[i];
+
+			if(child !== null) {
+
+				cull(child, intersector, result);
+
+			}
 
 		}
 
@@ -96,7 +102,13 @@ function findNodesByLevel(node: Node, level: number, depth: number, result: Node
 
 		for(let i = 0, l = children.length; i < l; ++i) {
 
-			findNodesByLevel(children[i], level, depth, result);
+			const child = children[i];
+
+			if(child !== null) {
+
+				findNodesByLevel(child, level, depth, result);
+
+			}
 
 		}
 
@@ -142,9 +154,13 @@ export class Octree<T extends Node = Node> implements Tree<T>, Iterable<T> {
 
 	}
 
-	get children(): T[] | null {
+	/**
+	 * The root's child slots, or null when the root is a leaf.
+	 */
 
-		return (this.root.children ?? null) as T[] | null;
+	get children(): NonNullable<T["children"]> | null {
+
+		return this.root.children ?? null;
 
 	}
 

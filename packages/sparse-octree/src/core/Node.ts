@@ -20,10 +20,12 @@ export interface Node extends Box3Like {
 	max: Vector3Like;
 
 	/**
-	 * The children of this node.
+	 * A list of child nodes.
+	 *
+	 * @remarks Can be omitted or set to `null` if the node has no children.
 	 */
 
-	children?: Node[] | null;
+	children?: (Node | null)[] | null;
 
 	/**
 	 * Calculates the center of this node.

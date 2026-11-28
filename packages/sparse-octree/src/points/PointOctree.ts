@@ -57,7 +57,13 @@ function countPoints<T>(octant: PointOctant<T>): number {
 
 		for(let i = 0, l = children.length; i < l; ++i) {
 
-			result += countPoints(children[i] as PointOctant<T>);
+			const child = children[i];
+
+			if(child !== null) {
+
+				result += countPoints(child);
+
+			}
 
 		}
 
@@ -69,57 +75,6 @@ function countPoints<T>(octant: PointOctant<T>): number {
 	}
 
 	return result;
-
-}
-
-/**
- * Finds the first child containing a point inside its parent octant.
- *
- * @param point - A point inside the parent octant, including its bias.
- * @param children - The child octants in the standard layout.
- * @param bias - The octant boundary bias.
- * @return The containing child, or null if no child contains the point.
- */
-
-function findContainingChild<T>(point: Vector3Like, children: PointOctant<T>[], bias: number): PointOctant<T> | null {
-
-	// In the standard layout the lower half of each axis comes first, including the overlap.
-	const first = children[0];
-
-	if(first === undefined) {
-
-		return null;
-
-	}
-
-	const mid = first.max;
-
-	const index = (
-		(point.x > mid.x + bias ? 4 : 0) |
-		(point.y > mid.y + bias ? 2 : 0) |
-		(point.z > mid.z + bias ? 1 : 0)
-	);
-
-	const child = children[index];
-
-	if(child !== undefined && child.contains(point, bias)) {
-
-		return child;
-
-	}
-
-	// Non-finite split planes can prevent direct selection.
-	for(let i = 0; i < children.length; ++i) {
-
-		if(children[i].contains(point, bias)) {
-
-			return children[i];
-
-		}
-
-	}
-
-	return null;
 
 }
 
@@ -179,7 +134,7 @@ function set<T>(point: Vector3Like, data: T, octree: PointOctree<T>, octant: Poi
 
 		}
 
-		octant = findContainingChild(point, octant.children as PointOctant<T>[], bias);
+		octant = octant.getOrCreateChild(point, bias);
 		++depth;
 
 	}
@@ -214,7 +169,13 @@ function remove<T>(point: Vector3Like, octree: PointOctree<T>, octant: PointOcta
 
 		for(let i = 0, l = children.length; result === NOT_FOUND && i < l; ++i) {
 
-			result = remove(point, octree, children[i] as PointOctant<T>, octant);
+			const child = children[i];
+
+			if(child !== null) {
+
+				result = remove(point, octree, child, octant);
+
+			}
 
 		}
 
@@ -273,7 +234,13 @@ function get<T>(point: Vector3Like, octree: PointOctree<T>, octant: PointOctant<
 
 		for(let i = 0, l = children.length; result === NOT_FOUND && i < l; ++i) {
 
-			result = get(point, octree, children[i] as PointOctant<T>);
+			const child = children[i];
+
+			if(child !== null) {
+
+				result = get(point, octree, child);
+
+			}
 
 		}
 
@@ -407,27 +374,9 @@ function move<T>(point: Vector3Like, position: Vector3Like, octree: PointOctree<
 	// The point and the new position both fall into the current octant.
 	if(children !== null) {
 
-		let source: PointOctant<T> | null = null;
-		let destination: PointOctant<T> | null = null;
-
-		// Match set() and redistribute(): the first containing child owns the point.
-		for(let i = 0, l = children.length; (source === null || destination === null) && i < l; ++i) {
-
-			const child = children[i] as PointOctant<T>;
-
-			if(source === null && child.contains(point, bias)) {
-
-				source = child;
-
-			}
-
-			if(destination === null && child.contains(position, bias)) {
-
-				destination = child;
-
-			}
-
-		}
+		// Find the relevant octants.
+		const source = children[octant.findChildIndex(point, bias)] ?? null;
+		const destination = children[octant.findChildIndex(position, bias)] ?? null;
 
 		if(source !== null) {
 
@@ -479,17 +428,19 @@ function findNearestPoint<T>(point: Vector3Like, maxDistance: number,
 		let result = null;
 
 		// Sort the children: smallest distance to the point first, ASC.
-		const sortedChildren = octant.children.map((child) => {
+		const sortedChildren: { distance: number; octant: PointOctant<T> }[] = [];
 
-			// Precompute distances.
-			const octant = child as PointOctant<T>;
+		for(const child of octant.children) {
 
-			return {
-				distance: octant.distanceToCenterSquared(point),
-				octant
-			};
+			if(child !== null) {
 
-		}).sort((a, b) => a.distance - b.distance);
+				sortedChildren.push({ distance: child.distanceToCenterSquared(point), octant: child });
+
+			}
+
+		}
+
+		sortedChildren.sort((a, b) => a.distance - b.distance);
 
 		// Traverse from closest to furthest.
 		for(let i = 0, l = sortedChildren.length; i < l; ++i) {
@@ -588,9 +539,9 @@ function findPoints<T>(point: Vector3Like, radius: number, skipSelf: boolean,
 
 		for(let i = 0, l = children.length; i < l; ++i) {
 
-			const child = children[i] as PointOctant<T>;
+			const child = children[i];
 
-			if(child.contains(point, radius + bias)) {
+			if(child !== null && child.contains(point, radius + bias)) {
 
 				findPoints(point, radius, skipSelf, child, bias, result);
 

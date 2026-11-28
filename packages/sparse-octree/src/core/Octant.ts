@@ -10,13 +10,14 @@ const c = /* @__PURE__ */ new Vector3();
  * An octant.
  *
  * @param T - The type of the data.
+ * @param Empty - The value type for unallocated child slots, if supported.
  */
 
-export class Octant<T = unknown> implements Node, DataContainer<T> {
+export class Octant<T = unknown, Empty extends null = never> implements Node, DataContainer<T> {
 
 	min: Vector3Like;
 	max: Vector3Like;
-	children: Octant<T>[] | null;
+	children: (Octant<T, Empty> | Empty)[] | null;
 	data: T | null;
 
 	/**
@@ -56,6 +57,33 @@ export class Octant<T = unknown> implements Node, DataContainer<T> {
 	}
 
 	/**
+	 * Creates the child at a standard layout index.
+	 *
+	 * @param index - The child's layout index.
+	 * @param mid - The parent's center.
+	 * @return The child with bounds set for its position.
+	 * @internal
+	 */
+
+	protected createChild(index: number, mid: Vector3Like): Octant<T, Empty> {
+
+		const { min, max } = this;
+		const combination = layout[index];
+		const child = new (this.constructor as typeof Octant<T, Empty>)();
+
+		child.min.x = (combination[0] === 0) ? min.x : mid.x;
+		child.min.y = (combination[1] === 0) ? min.y : mid.y;
+		child.min.z = (combination[2] === 0) ? min.z : mid.z;
+
+		child.max.x = (combination[0] === 0) ? mid.x : max.x;
+		child.max.y = (combination[1] === 0) ? mid.y : max.y;
+		child.max.z = (combination[2] === 0) ? mid.z : max.z;
+
+		return child;
+
+	}
+
+	/**
 	 * Splits this octant into eight smaller ones.
 	 *
 	 * @remarks The current child octants will be discarded.
@@ -63,27 +91,14 @@ export class Octant<T = unknown> implements Node, DataContainer<T> {
 
 	split(): void {
 
-		const min = this.min;
-		const max = this.max;
 		const mid = this.getCenter(c);
 
-		const children: Octant<T>[] = [];
+		const children: Octant<T, Empty>[] = [];
 		this.children = children;
 
 		for(let i = 0; i < 8; ++i) {
 
-			const combination = layout[i];
-			const child = new (this.constructor as typeof Octant<T>)();
-
-			child.min.x = (combination[0] === 0) ? min.x : mid.x;
-			child.min.y = (combination[1] === 0) ? min.y : mid.y;
-			child.min.z = (combination[2] === 0) ? min.z : mid.z;
-
-			child.max.x = (combination[0] === 0) ? mid.x : max.x;
-			child.max.y = (combination[1] === 0) ? mid.y : max.y;
-			child.max.z = (combination[2] === 0) ? mid.z : max.z;
-
-			children[i] = child;
+			children[i] = this.createChild(i, mid);
 
 		}
 

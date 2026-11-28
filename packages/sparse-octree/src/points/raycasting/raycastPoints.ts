@@ -1,8 +1,11 @@
 import { RayAxis } from "../../math/RayAxis.js";
 import { getPointThreshold, RaycasterLike } from "../../math/RaycasterLike.js";
+import { Vector3 } from "../../math/Vector3.js";
 import { PointData } from "../PointData.js";
 import { PointOctant } from "../PointOctant.js";
 import { RayPointIntersection } from "./RayPointIntersection.js";
+
+const center = /* @__PURE__ */ new Vector3();
 
 /**
  * Traverses an octant whose padded bounds intersect the ray over the given interval.
@@ -35,8 +38,7 @@ function raycastOctant<T>(octant: PointOctant<T>, visit: (data: PointData<T>) =>
 
 	}
 
-	// The first child is the lower half on every axis, so its upper corner is the split point.
-	const mid = children[0].max;
+	const mid = octant.getCenter(center);
 
 	// The padded halves overlap between mid - padding and mid + padding.
 	// In ray order, the far half starts at the overlap's entry and the near half ends at its exit.
@@ -64,9 +66,9 @@ function raycastOctant<T>(octant: PointOctant<T>, visit: (data: PointData<T>) =>
 
 		for(let j = 0; j < 2; ++j) {
 
-			const child = children[i + j] as PointOctant<T>;
+			const child = children[i + j];
 
-			if(child.children === null && child.data === null) {
+			if(child === null || (child.children === null && child.data === null)) {
 
 				continue;
 

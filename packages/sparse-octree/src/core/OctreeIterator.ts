@@ -100,15 +100,14 @@ export class OctreeIterator<T extends Node = Node> implements Iterator<T>, Itera
 			const index = indices[depth]++;
 			const children = trace[depth].children;
 
-			if(index < 8) {
+			if(index < (children?.length ?? 1)) {
 
 				if(children !== undefined && children !== null) {
 
 					const child = children[index];
 
-					if(intersector !== null && !intersector.intersectsBox(child)) {
+					if(child === null || (intersector !== null && !intersector.intersectsBox(child))) {
 
-						// Cull this octant.
 						continue;
 
 					}

@@ -18,7 +18,7 @@ const v = /* @__PURE__ */ new Vector3();
  * assume non-negative directions. The reflection flags map child indices back to the original layout.
  * For a parallel axis, the original ray origin determines which side of the split plane to traverse.
  *
- * @param node - The current octant.
+ * @param node - The current octant, if allocated.
  * @param ray - The original ray, used to resolve parallel axes.
  * @param tx0 - The X slab entry parameter.
  * @param ty0 - The Y slab entry parameter.
@@ -29,10 +29,10 @@ const v = /* @__PURE__ */ new Vector3();
  * @param result - The array to append intersected leaves to, closest first.
  */
 
-function raycastOctant(node: Node, ray: RayLike, tx0: number, ty0: number, tz0: number,
+function raycastOctant(node: Node | null, ray: RayLike, tx0: number, ty0: number, tz0: number,
 	tx1: number, ty1: number, tz1: number, result: Node[]): void {
 
-	if(!(tx1 >= 0.0 && ty1 >= 0.0 && tz1 >= 0.0)) {
+	if(node === null || !(tx1 >= 0.0 && ty1 >= 0.0 && tz1 >= 0.0)) {
 
 		return;
 
