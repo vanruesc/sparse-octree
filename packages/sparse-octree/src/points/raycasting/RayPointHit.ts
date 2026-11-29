@@ -53,33 +53,39 @@ export class RayPointHit {
 	testPoint(raycaster: RaycasterLike, point: Vector3Like, thresholdSq: number): boolean {
 
 		const { origin, direction } = raycaster.ray;
-		const projection = (point.x - origin.x) * direction.x + (point.y - origin.y) * direction.y +
-			(point.z - origin.z) * direction.z;
 
-		if(projection < 0.0) {
+		const projection = (
+			(point.x - origin.x) * direction.x +
+			(point.y - origin.y) * direction.y +
+			(point.z - origin.z) * direction.z
+		);
 
-			this.point.set(origin.x, origin.y, origin.z);
+		const behind = projection < 0.0;
 
-		} else {
+		const x = behind ? origin.x : origin.x + direction.x * projection;
+		const y = behind ? origin.y : origin.y + direction.y * projection;
+		const z = behind ? origin.z : origin.z + direction.z * projection;
 
-			this.point.set(
-				origin.x + direction.x * projection,
-				origin.y + direction.y * projection,
-				origin.z + direction.z * projection
-			);
+		const dx = x - point.x;
+		const dy = y - point.y;
+		const dz = z - point.z;
 
-		}
-
-		const distanceToRaySq = Vector3.distanceToSquared(this.point, point);
+		const distanceToRaySq = dx * dx + dy * dy + dz * dz;
 
 		if(distanceToRaySq < thresholdSq) {
 
-			const distance = Math.sqrt(Vector3.distanceToSquared(origin, this.point));
+			const ox = origin.x - x;
+			const oy = origin.y - y;
+			const oz = origin.z - z;
+
+			const distance = Math.sqrt(ox * ox + oy * oy + oz * oz);
 
 			if(distance >= (raycaster.near ?? 0) && distance <= (raycaster.far ?? Infinity)) {
 
+				this.point.set(x, y, z);
 				this.distance = distance;
 				this.distanceToRaySq = distanceToRaySq;
+
 				return true;
 
 			}
