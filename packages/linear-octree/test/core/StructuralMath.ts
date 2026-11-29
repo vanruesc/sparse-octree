@@ -16,10 +16,10 @@ it("supports plain bounds, coordinate targets, cull intersectors, and rays", () 
 
 	const key = { x: 0, y: 0, z: 0 };
 	const position = { x: 0.5, y: 1, z: 1.5 };
-	assert.equal(tree.calculateKeyCoordinates(position, 0, key), key);
+	assert.equal(tree.calculateKeyCoordinates(position, tree.depth, key), key);
 	assert.deepEqual(key, { x: 1, y: 1, z: 1 });
 	assert.deepEqual([...keyDesign.keyRange(key, key)], [7]);
-	tree.set(key, 0, "sample");
+	tree.set(key, tree.depth, "sample");
 
 	const [octant] = tree;
 	assert.deepEqual({ ...octant.center }, position);
@@ -54,8 +54,8 @@ it("dispatches key design changes and updates the tree dimensions", () => {
 	design.addEventListener("change", listener);
 	design.set(2, 1, 1);
 	assert.equal(changes, 1);
-	assert.equal(tree.getDepth(), 2);
-	assert.deepEqual(tree.getCellSize(0, { x: 0, y: 0, z: 0 }), { x: 0.5, y: 1, z: 1 });
+	assert.equal(tree.depth, 2);
+	assert.deepEqual(tree.getCellSize(tree.depth, { x: 0, y: 0, z: 0 }), { x: 0.5, y: 1, z: 1 });
 	design.removeEventListener("change", listener);
 	design.set(1, 1, 1);
 	assert.equal(changes, 1);

@@ -13,7 +13,7 @@ export class OctantId {
 	key: number;
 
 	/**
-	 * The level.
+	 * The depth from the root, where `0` is the root level.
 	 */
 
 	level: number;
@@ -21,8 +21,9 @@ export class OctantId {
 	/**
 	 * Constructs a new octant ID.
 	 *
+	 *
 	 * @param key - The key.
-	 * @param level - The level.
+	 * @param level - The depth from the root.
 	 */
 
 	constructor(key = 0, level = 0) {
@@ -35,8 +36,9 @@ export class OctantId {
 	/**
 	 * Sets the key and level.
 	 *
+	 *
 	 * @param key - The key.
-	 * @param level - The level.
+	 * @param level - The depth from the root.
 	 * @return This ID.
 	 */
 

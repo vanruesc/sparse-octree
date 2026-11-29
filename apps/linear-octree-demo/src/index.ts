@@ -180,6 +180,7 @@ window.addEventListener("load", () => {
 	function fillOctree(tree: Octree<number>): void {
 
 		const keyDesign = tree.keyDesign;
+		const depth = tree.depth;
 		const box = new Box3();
 		keyDesign.getMinKeyCoordinates(box.min);
 		keyDesign.getMaxKeyCoordinates(box.max);
@@ -188,7 +189,7 @@ window.addEventListener("load", () => {
 
 		for(const key of keyDesign.keyRange(box.min, box.max)) {
 
-			tree.set(key, 0, Math.random());
+			tree.set(key, depth, Math.random());
 
 		}
 

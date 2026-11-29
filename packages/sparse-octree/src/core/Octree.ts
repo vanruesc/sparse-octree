@@ -191,12 +191,10 @@ export class Octree<T extends Node = Node> implements Tree<T>, Iterable<T> {
 	}
 
 	/**
-	 * Calculates the current depth of this octree.
-	 *
-	 * @return The depth.
+	 * The current maximum depth of the allocated octants.
 	 */
 
-	getDepth(): number {
+	get depth(): number {
 
 		return getDepth(this.root);
 

@@ -7,12 +7,10 @@ import { Node } from "./Node.js";
 export interface Tree<T extends Node = Node> extends Node {
 
 	/**
-	 * Calculates the depth of this tree.
-	 *
-	 * @return The depth.
+	 * The maximum depth from the root, where `0` is the root level.
 	 */
 
-	getDepth(): number;
+	readonly depth: number;
 
 	/**
 	 * Fetches all nodes of a specific depth level.

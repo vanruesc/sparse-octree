@@ -67,7 +67,7 @@ describe("PointOctree", () => {
 		positions.fill(0);
 
 		assert.equal(octree.countPoints(), 3);
-		assert.equal(octree.getDepth(), 1);
+		assert.equal(octree.depth, 1);
 
 		assert.deepEqual(
 			octree.children?.map(child => child?.data?.points.length ?? null),
@@ -89,7 +89,7 @@ describe("PointOctree", () => {
 		assert.equal(octree.setAll([], 1), 0);
 		assert.equal(octree.setAll([0, 0, 0, 1, 1, 1, 0, 0], 2), 2);
 		assert.equal(octree.countPoints(), 2);
-		assert.equal(octree.getDepth(), 0);
+		assert.equal(octree.depth, 0);
 
 	});
 
@@ -133,7 +133,7 @@ describe("PointOctree", () => {
 		octree.set(new Vector3(0, 0, 0), data0);
 		octree.set(new Vector3(1, 0, 0), data1);
 
-		assert.equal(octree.getDepth(), 1, "should split octants when necessary");
+		assert.equal(octree.depth, 1, "should split octants when necessary");
 		assert.equal(octree.countPoints(), 2, "should not lose any points during a split");
 
 	});
@@ -160,7 +160,7 @@ describe("PointOctree", () => {
 
 		octree.remove(new Vector3(1, 0, 0));
 
-		assert.equal(octree.getDepth(), 1, "should merge octants when possible");
+		assert.equal(octree.depth, 1, "should merge octants when possible");
 
 	});
 
@@ -183,7 +183,7 @@ describe("PointOctree", () => {
 		assert.equal(octree.get(points[2]), "C");
 
 		// The clustered points still occupy descendants when removing D triggers a root merge.
-		assert.ok(octree.getDepth() > 1);
+		assert.ok(octree.depth > 1);
 		assert.equal(octree.remove(points[3]), "D");
 		assert.equal(octree.countPoints(), 2, "should preserve points below immediate children");
 		assert.equal(octree.get(points[1]), "B");
@@ -245,7 +245,7 @@ describe("PointOctree", () => {
 
 		octree.set(point, "A");
 		octree.set(position, "B");
-		assert.equal(octree.getDepth(), 1);
+		assert.equal(octree.depth, 1);
 		assert.equal(octree.countPoints(), 2);
 
 		assert.equal(octree.move(point, position), "A");
@@ -277,7 +277,7 @@ describe("PointOctree", () => {
 
 			}
 
-			assert.equal(octree.getDepth(), 0);
+			assert.equal(octree.depth, 0);
 			assert.equal(octree.move(point, position), "A");
 			assert.equal(octree.countPoints(), order.length - 1);
 			assert.equal(octree.get(point), null);
@@ -390,7 +390,7 @@ describe("PointOctree", () => {
 
 		octree.set(point, "A");
 		octree.set(new Vector3(0.75, 0.75, 0.75), "B");
-		assert.equal(octree.getDepth(), 1);
+		assert.equal(octree.depth, 1);
 		assert.equal(octree.get(point), "A");
 
 		// Bias assigns A to the first child, whose upper x bound is zero.
@@ -426,7 +426,7 @@ describe("PointOctree", () => {
 
 		octree.set(point, "A");
 		octree.set(new Vector3(0.75, 0.75, 0.75), "B");
-		assert.equal(octree.getDepth(), 1);
+		assert.equal(octree.depth, 1);
 		assert.equal(octree.get(point), "A");
 
 		// The radius is smaller than A's displacement beyond its leaf's bounds.
@@ -678,7 +678,7 @@ describe("PointOctree", () => {
 
 		octree.set(point, "A");
 		octree.set(new Vector3(-0.25, -1, -0.5), "B");
-		assert.equal(octree.getDepth(), 2);
+		assert.equal(octree.depth, 2);
 		assert.equal(octree.countPoints(), 2);
 
 		// Both positions belong to the same root child; z = -0.5 splits its children.
@@ -702,7 +702,7 @@ describe("PointOctree", () => {
 
 		octree.set(point, "A");
 		octree.set(new Vector3(0.5, -1, 0), "B");
-		assert.equal(octree.getDepth(), 1);
+		assert.equal(octree.depth, 1);
 		assert.equal(octree.countPoints(), 2);
 
 		// The destination lies inside the overlap, away from the z = 0 splitting plane.

@@ -61,20 +61,21 @@ function raycastOctant<T>(octree: Octree<T>, octant: IntermediateOctant<T> | nul
 
 	}
 
-	if(level === 0 || octant.children === 0) {
+	const depth = octree.depth;
+
+	if(level === depth || octant.children === 0) {
 
 		return;
 
 	}
 
-	// Go to the next lower level.
-	const grid = octree.getGrid(--level);
+	const grid = octree.getGrid(++level);
 	const children = octant.children;
 
 	const { origin, direction } = ray;
 	const min = octree.min;
-	const leafSize = octree.getCellSize(0, u);
-	const halfCells = Math.pow(2, level);
+	const leafSize = octree.getCellSize(depth, u);
+	const halfCells = 2 ** (depth - level);
 
 	// Parallel slabs have infinite endpoints. Use the split plane of the stretched traversal grid.
 	const txm = (direction.x === 0.0) ?
@@ -91,7 +92,7 @@ function raycastOctant<T>(octree: Octree<T>, octant: IntermediateOctant<T> | nul
 
 	let currentOctant = findEntryOctant(tx0, ty0, tz0, txm, tym, tzm);
 
-	// Translate the key coordinates to the next lower level.
+	// Translate the key coordinates to the child grid.
 	keyX *= 2; keyY *= 2; keyZ *= 2;
 
 	while(currentOctant < 8) {
@@ -180,12 +181,11 @@ export class OctreeRaycaster {
 
 		}
 
-		const level = octree.getLevels(); // Starting at the root octant.
 		const rootOctant = octree.root.octant as IntermediateOctant<T>;
 
 		const keyDesign = octree.keyDesign;
 		const { min, max } = octree;
-		const maxBits = level; // = 1 + Math.max(keyDesign.x, keyDesign.y, keyDesign.z)
+		const maxBits = octree.depth;
 
 		// This vector describes how many times each dimension should be doubled.
 		const bitDifference = v.set(
@@ -196,33 +196,21 @@ export class OctreeRaycaster {
 
 		// Temporarily stretch the dimensions to account for bit imbalance.
 		const dimensions = u.set(
-			(max.x - min.x) * (1 << bitDifference.x >>> 0),
-			(max.y - min.y) * (1 << bitDifference.y >>> 0),
-			(max.z - min.z) * (1 << bitDifference.z >>> 0)
+			(max.x - min.x) * 2 ** bitDifference.x,
+			(max.y - min.y) * 2 ** bitDifference.y,
+			(max.z - min.z) * 2 ** bitDifference.z
 		);
 
 		octantWrapper.setBounds(0, 0, 0, dimensions, min);
 
-		if(rootOctant.children > 0) {
+		const t = intersectOctree(octantWrapper, ray, flags);
 
-			// Calculate the initial raycasting parameters.
-			const t = intersectOctree(octantWrapper, ray, flags);
+		if(t !== null) {
 
-			if(t !== null) {
-
-				// Find the intersecting children.
-				raycastOctant(
-					octree, rootOctant, ray, 0, 0, 0, level,
-					t[0], t[1], t[2], t[3], t[4], t[5], result
-				);
-
-			}
-
-		}
-
-		if(rootOctant.data !== null) {
-
-			result.push(octree.root.clone());
+			raycastOctant(
+				octree, rootOctant, ray, 0, 0, 0, 0,
+				t[0], t[1], t[2], t[3], t[4], t[5], result
+			);
 
 		}
 

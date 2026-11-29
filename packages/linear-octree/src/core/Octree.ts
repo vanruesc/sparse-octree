@@ -18,27 +18,27 @@ const v = /* @__PURE__ */ new Vector3();
  * @param keyX - The X-coordinate of the current octant's key.
  * @param keyY - The Y-coordinate of the current octant's key.
  * @param keyZ - The Z-coordinate of the current octant's key.
- * @param level - The level.
+ * @param level - The depth of the current octant.
  */
 
 function removeChildren<T>(octree: Octree<T>, octant: IntermediateOctant<T>,
 	keyX: number, keyY: number, keyZ: number, level: number): void {
 
-	// The octants in level zero have no children.
-	if(level === 0) {
+	// The finest grid has no children, and intermediate octants may have an empty child mask.
+	if(level === octree.depth || octant.children === 0) {
 
 		return;
 
 	}
 
-	// Go to the next lower level.
-	--level;
+	// Descend one level to look up the children.
+	++level;
 
 	const grid = octree.getGrid(level);
 	const keyDesign = octree.keyDesign;
 	const children = octant.children;
 
-	// Translate the key coordinates to the next lower level.
+	// Translate the key coordinates to the child grid.
 	keyX *= 2; keyY *= 2; keyZ *= 2;
 
 	for(let i = 0; i < 8; ++i) {
@@ -71,52 +71,32 @@ function removeChildren<T>(octree: Octree<T>, octant: IntermediateOctant<T>,
  * @param keyX - The X-coordinate of the created octant's key.
  * @param keyY - The Y-coordinate of the created octant's key.
  * @param keyZ - The Z-coordinate of the created octant's key.
- * @param level - The current level.
+ * @param level - The depth of the created octant.
  */
 
 function createParents<T>(octree: Octree<T>, keyX: number, keyY: number, keyZ: number, level: number): void {
 
-	// Go to the next higher level.
-	++level;
-
-	// Determine the position of the created octant relative to its parent.
+	// Move up one level and find the child's bit index in its parent.
+	const grid = octree.getGrid(--level);
 	const i = calculateOffsetIndex(keyX, keyY, keyZ);
 
-	if(level < octree.getLevels()) {
+	// Translate the key coordinates to the parent grid.
+	const x = keyX >>> 1, y = keyY >>> 1, z = keyZ >>> 1;
+	const key = octree.keyDesign.packKey(x, y, z);
+	const parent = grid.get(key) as IntermediateOctant<T> | undefined;
 
-		const grid = octree.getGrid(level);
+	if(parent !== undefined) {
 
-		// Translate the key coordinates to the next higher level.
-		v.set(keyX >>> 1, keyY >>> 1, keyZ >>> 1);
-
-		// The resulting coordinates identify the parent octant.
-		const key = octree.keyDesign.packKey(v.x, v.y, v.z);
-
-		if(grid.has(key)) {
-
-			// The parent node already exists.
-			const parent = grid.get(key) as IntermediateOctant<T>;
-
-			// Set the existence flag of the created child and stop.
-			parent.children |= 1 << i | 0;
-
-		} else {
-
-			// Create a new intermediate node.
-			const parent = new IntermediateOctant<T>();
-			grid.set(key, parent);
-
-			// Set the existence flag of the created child and recur.
-			parent.children |= 1 << i | 0;
-			createParents(octree, v.x, v.y, v.z, level);
-
-		}
+		// The parent is already linked into the tree, so only its child mask needs updating.
+		parent.children |= 1 << i;
 
 	} else {
 
-		// Set the existence flag of the created child and stop.
-		const rootOctant = octree.root.octant as IntermediateOctant<T>;
-		rootOctant.children |= 1 << i | 0;
+		// Record the first child and link the new parent to its own parent.
+		const parent = new IntermediateOctant<T>();
+		parent.children = 1 << i;
+		grid.set(key, parent);
+		createParents(octree, x, y, z, level);
 
 	}
 
@@ -129,45 +109,28 @@ function createParents<T>(octree: Octree<T>, keyX: number, keyY: number, keyZ: n
  * @param keyX - The X-coordinate of the deleted octant's key.
  * @param keyY - The Y-coordinate of the deleted octant's key.
  * @param keyZ - The Z-coordinate of the deleted octant's key.
- * @param level - The current level.
+ * @param level - The depth of the deleted octant.
  */
 
 function prune<T>(octree: Octree<T>, keyX: number, keyY: number, keyZ: number, level: number): void {
 
-	// Go to the next higher level.
-	++level;
-
-	// Determine the position of the deleted octant relative to its parent.
+	// Move up one level and find the deleted child's bit index in its parent.
+	const grid = octree.getGrid(--level);
 	const i = calculateOffsetIndex(keyX, keyY, keyZ);
 
-	if(level < octree.getLevels()) {
+	// Translate the key coordinates to the parent grid.
+	const x = keyX >>> 1, y = keyY >>> 1, z = keyZ >>> 1;
+	const key = octree.keyDesign.packKey(x, y, z);
+	const parent = grid.get(key) as IntermediateOctant<T>;
 
-		const grid = octree.getGrid(level);
+	// Clear the deleted child's bit.
+	parent.children &= ~(1 << i);
 
-		// Translate the key coordinates to the next higher level.
-		v.set(keyX >>> 1, keyY >>> 1, keyZ >>> 1);
+	// Keep the root and any parent that still has data or children.
+	if(level > 0 && parent.children === 0 && parent.data === null) {
 
-		// The resulting coordinates identify the parent octant.
-		const key = octree.keyDesign.packKey(v.x, v.y, v.z);
-		const parent = grid.get(key) as IntermediateOctant<T>;
-
-		// Unset the existence flag of the deleted child.
-		parent.children &= ~(1 << i | 0);
-
-		// Check if there are any children left.
-		if(parent.children === 0) {
-
-			// Remove the empty parent and recur.
-			grid.delete(key);
-			prune(octree, v.x, v.y, v.z, level);
-
-		}
-
-	} else {
-
-		// Unset the existence flag of the deleted child and stop.
-		const rootOctant = octree.root.octant as IntermediateOctant<T>;
-		rootOctant.children &= ~(1 << i | 0);
+		grid.delete(key);
+		prune(octree, x, y, z, level);
 
 	}
 
@@ -181,7 +144,7 @@ function prune<T>(octree: Octree<T>, keyX: number, keyY: number, keyZ: number, l
  * @param keyX - The X-coordinate of the current octant's key.
  * @param keyY - The Y-coordinate of the current octant's key.
  * @param keyZ - The Z-coordinate of the current octant's key.
- * @param level - The level.
+ * @param level - The depth of the current octant.
  * @param region - A region.
  * @param bounds - Reusable storage for the current node bounds.
  * @param result - A list to be filled with intersecting nodes.
@@ -210,20 +173,20 @@ function cull<T>(octree: Octree<T>, octant: IntermediateOctant<T>,
 
 	}
 
-	// The octants in level zero have no children.
-	if(level === 0) {
+	// Stop at the finest grid or when the current branch has no children.
+	if(level === octree.depth || octant.children === 0) {
 
 		return;
 
 	}
 
-	// Go to the next lower level.
-	--level;
+	// Descend one level to look up the children.
+	++level;
 
 	const grid = octree.getGrid(level);
 	const children = octant.children;
 
-	// Translate the key coordinates to the next lower level.
+	// Translate the key coordinates to the child grid.
 	keyX *= 2; keyY *= 2; keyZ *= 2;
 
 	for(let i = 0; i < 8; ++i) {
@@ -250,8 +213,7 @@ function cull<T>(octree: Octree<T>, octant: IntermediateOctant<T>,
  * This linear implementation offers constant time access to octants at any depth level as well as octant neighbours
  * and parent nodes.
  *
- * Key operations and {@link Octree.octants | octants()} use grid levels, with the finest grid at level `0`.
- * {@link Octree.findNodesByLevel | findNodesByLevel()} counts depth from the root.
+ * Levels count from the root at depth `0` to the finest grid at {@link Octree.depth | depth}.
  *
  * @param T - The type of the octant data.
  */
@@ -259,7 +221,7 @@ function cull<T>(octree: Octree<T>, octant: IntermediateOctant<T>,
 export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 	/**
-	 * The level zero cell size.
+	 * The cell size at the finest depth.
 	 */
 
 	private readonly cellSize: Vector3;
@@ -271,13 +233,13 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 	private readonly _keyDesign: KeyDesign;
 
 	/**
-	 * The hierarchical octant grids.
+	 * The hierarchical octant grids, stored from finest to coarsest.
 	 */
 
 	private grids: Map<number, Octant<T>>[];
 
 	/**
-	 * The root node of this octree.
+	 * The root node of this octree. Its key and level are both `0`.
 	 */
 
 	readonly root: OctantWrapper<T>;
@@ -342,7 +304,11 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 	}
 
-	getDepth(): number {
+	/**
+	 * The depth of the finest grid, as configured by the key design.
+	 */
+
+	get depth(): number {
 
 		return this.grids.length - 1;
 
@@ -357,17 +323,15 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 	findNodesByLevel(level: number): Node[] {
 
-		return Array.from(this.octants(this.getDepth() - level));
+		return Array.from(this.octants(level));
 
 	}
 
 	/**
-	 * Returns the amount of depth levels.
-	 *
-	 * @return The levels.
+	 * The number of depth levels, including the root level.
 	 */
 
-	getLevels(): number {
+	get levels(): number {
 
 		return this.grids.length;
 
@@ -400,6 +364,21 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 		}
 
+		this.resetRoot();
+
+	}
+
+	/**
+	 * Clears the root data and child mask and registers the root in its grid.
+	 */
+
+	private resetRoot(): void {
+
+		const octant = this.root.octant as IntermediateOctant<T>;
+		octant.data = null;
+		octant.children = 0;
+		this.getGrid(0).set(0, octant);
+
 	}
 
 	/**
@@ -422,7 +401,8 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 	/**
 	 * Returns the size of the cells in the specified grid.
 	 *
-	 * @param level - The level. Must be a positive integer.
+	 * @throws If the given level is outside the tree's integer depth range.
+	 * @param level - The depth from the root.
 	 * @param result - A vector to store the result in.
 	 * @return The cell size.
 	 */
@@ -431,36 +411,53 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 		const cellSize = this.cellSize;
 		const keyDesign = this.keyDesign;
+		const remaining = this.getGridIndex(level);
 
-		result.x = cellSize.x * (1 << Math.min(level, keyDesign.x) >>> 0);
-		result.y = cellSize.y * (1 << Math.min(level, keyDesign.y) >>> 0);
-		result.z = cellSize.z * (1 << Math.min(level, keyDesign.z) >>> 0);
+		result.x = cellSize.x * 2 ** Math.min(remaining, keyDesign.x);
+		result.y = cellSize.y * 2 ** Math.min(remaining, keyDesign.y);
+		result.z = cellSize.z * 2 ** Math.min(remaining, keyDesign.z);
 		return result;
 
 	}
 
 	/**
-	 * Returns the grid of the specified level.
+	 * Converts a depth from the root to an index in the grid array.
 	 *
-	 * @throws If the given level is out of bounds.
-	 * @param level - The level of the grid.
+	 * @throws If the given level is outside the tree's integer depth range.
+	 * @param level - The depth from the root.
+	 * @return The grid index, where `0` is the finest grid.
+	 */
+
+	private getGridIndex(level: number): number {
+
+		const depth = this.depth;
+
+		if(!Number.isInteger(level) || level < 0 || level > depth) {
+
+			throw new Error(`Level ${level} is out of bounds [0, ${depth}]`);
+
+		}
+
+		return depth - level;
+
+	}
+
+	/**
+	 * Returns the grid at the specified depth.
+	 *
+	 * @throws If the given level is outside the tree's integer depth range.
+	 * @param level - The depth from the root.
 	 * @return The requested grid.
 	 */
 
 	getGrid(level: number): Map<number, Octant<T>> {
 
-		if(level < 0 || level >= this.grids.length) {
-
-			throw new Error(`Level ${level} is out of bounds [0, ${this.grids.length - 1}]`);
-
-		}
-
-		return this.grids[level];
+		return this.grids[this.getGridIndex(level)];
 
 	}
 
 	/**
-	 * Removes all octants.
+	 * Clears all data and removes the root's descendants.
 	 */
 
 	clear(): void {
@@ -471,8 +468,7 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 		}
 
-		const octant = this.root.octant as IntermediateOctant<T>;
-		octant.children = 0;
+		this.resetRoot();
 
 	}
 
@@ -493,7 +489,7 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 	 * Calculates key coordinates based on a given position and level.
 	 *
 	 * @param position - A position.
-	 * @param level - The level.
+	 * @param level - The depth from the root.
 	 * @param result - A vector to store the result in.
 	 * @return The key coordinates.
 	 */
@@ -507,11 +503,12 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 		}
 
 		const cellSize = this.getCellSize(level, u);
+		const remaining = this.depth - level;
 
 		const { min, keyDesign } = this;
-		result.x = Math.min(Math.trunc((position.x - min.x) / cellSize.x), keyDesign.rangeX - 1);
-		result.y = Math.min(Math.trunc((position.y - min.y) / cellSize.y), keyDesign.rangeY - 1);
-		result.z = Math.min(Math.trunc((position.z - min.z) / cellSize.z), keyDesign.rangeZ - 1);
+		result.x = Math.min(Math.trunc((position.x - min.x) / cellSize.x), 2 ** Math.max(0, keyDesign.x - remaining) - 1);
+		result.y = Math.min(Math.trunc((position.y - min.y) / cellSize.y), 2 ** Math.max(0, keyDesign.y - remaining) - 1);
+		result.z = Math.min(Math.trunc((position.z - min.z) / cellSize.z), 2 ** Math.max(0, keyDesign.z - remaining) - 1);
 		return result;
 
 	}
@@ -520,11 +517,11 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 	 * Retrieves an octant of a specific level that contains the given point.
 	 *
 	 * @param point - A point.
-	 * @param level - The level.
+	 * @param level - The depth from the root. Defaults to the finest depth.
 	 * @return The octant, or undefined if it doesn't exist.
 	 */
 
-	getOctantByPoint(point: Vector3Like, level = 0): Octant<T> | undefined {
+	getOctantByPoint(point: Vector3Like, level = this.depth): Octant<T> | undefined {
 
 		const keyDesign = this.keyDesign;
 		const grid = this.getGrid(level);
@@ -537,13 +534,13 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 	/**
 	 * Removes a specific octant.
 	 *
-	 * Children and empty intermediate parent octants will be removed as well.
+	 * Descendants and empty intermediate parents are removed as well. Deleting the root clears the tree.
 	 *
 	 * @param key - A packed key or key coordinates.
-	 * @param level - The level of the octant.
+	 * @param level - The depth from the root. Defaults to the finest depth.
 	 */
 
-	delete(key: number | Vector3Like, level = 0): void {
+	delete(key: number | Vector3Like, level = this.depth): void {
 
 		const keyDesign = this.keyDesign;
 		const grid = this.getGrid(level);
@@ -559,16 +556,22 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 		if(grid.has(key)) {
 
-			// Recursively delete all children in the lower level grids.
-			const octant = grid.get(key) as IntermediateOctant<T>;
-			const { x, y, z } = keyCoordinates ?? keyDesign.unpackKey(key, v);
-			removeChildren(this, octant, x, y, z, level);
+			if(level === 0) {
 
-			// Remove the octant.
-			grid.delete(key);
+				this.clear();
 
-			// Recursively delete empty parent nodes.
-			prune(this, x, y, z, level);
+			} else {
+
+				// Remove the descendants before deleting the octant itself.
+				const octant = grid.get(key) as IntermediateOctant<T>;
+				const { x, y, z } = keyCoordinates ?? keyDesign.unpackKey(key, v);
+				removeChildren(this, octant, x, y, z, level);
+				grid.delete(key);
+
+				// Walk back toward the root and prune any newly empty parents.
+				prune(this, x, y, z, level);
+
+			}
 
 		}
 
@@ -578,7 +581,7 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 	 * Retrieves data from a specific octant.
 	 *
 	 * @param key - A packed key or key coordinates.
-	 * @param level - The level of the octant.
+	 * @param level - The depth from the root.
 	 * @return The data, or undefined if the octant doesn't exist.
 	 */
 
@@ -602,8 +605,9 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 	 *
 	 * Missing intermediate octants will be created automatically.
 	 *
+	 * @throws If the key is outside the grid at the given depth.
 	 * @param key - A packed key or key coordinates.
-	 * @param level - The level of the octant.
+	 * @param level - The depth from the root.
 	 * @param data - The data.
 	 */
 
@@ -621,26 +625,33 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 		}
 
-		if(grid.has(key)) {
+		const { x, y, z } = keyCoordinates ?? keyDesign.unpackKey(key, v);
+		const remaining = this.depth - level;
 
-			const octant = grid.get(key);
+		if(!Number.isSafeInteger(key) || key < 0 || key !== keyDesign.packKey(x, y, z) ||
+			!Number.isInteger(x) || x < 0 || x >= 2 ** Math.max(0, keyDesign.x - remaining) ||
+			!Number.isInteger(y) || y < 0 || y >= 2 ** Math.max(0, keyDesign.y - remaining) ||
+			!Number.isInteger(z) || z < 0 || z >= 2 ** Math.max(0, keyDesign.z - remaining)) {
 
-			if(octant !== undefined) {
+			throw new Error(`Key ${key} is out of bounds at level ${level}`);
 
-				octant.data = data;
+		}
 
-			}
+		const existing = grid.get(key);
+
+		if(existing !== undefined) {
+
+			existing.data = data;
 
 		} else {
 
 			// Create the octant.
-			const octant = (level === 0) ? new Octant<T>() : new IntermediateOctant<T>();
+			const octant = (level === this.depth) ? new Octant<T>() : new IntermediateOctant<T>();
 
 			octant.data = data;
 			grid.set(key, octant);
 
 			// Recursively create intermediate parent nodes.
-			const { x, y, z } = keyCoordinates ?? keyDesign.unpackKey(key, v);
 			createParents(this, x, y, z, level);
 
 		}
@@ -658,7 +669,7 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 		const result: OctantWrapper<T>[] = [];
 		const octant = this.root.octant as IntermediateOctant<T>;
-		cull(this, octant, 0, 0, 0, this.getLevels(), region, new OctantWrapper<T>(), result);
+		cull(this, octant, 0, 0, 0, 0, region, new OctantWrapper<T>(), result);
 		return result;
 
 	}
@@ -682,18 +693,18 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 	 * The octants returned by this iterator are augmented wrappers with explicit positional information.
 	 *
 	 * @see {@link OctantWrapper}
-	 * @param level - The grid level, where 0 is the finest level.
+	 * @param level - The depth from the root. Defaults to the finest depth.
 	 * @return An octree iterator.
 	 */
 
-	octants(level = 0): OctreeIterator<T> {
+	octants(level = this.depth): OctreeIterator<T> {
 
 		return new OctreeIterator(this, level);
 
 	}
 
 	/**
-	 * Returns an iterator that returns all leaf nodes.
+	 * Returns an iterator over all octants at the finest depth.
 	 *
 	 * @return An iterator.
 	 */

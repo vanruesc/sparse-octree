@@ -23,12 +23,13 @@ describe("OctreeRaycaster", () => {
 		);
 
 		p.set(0.5, 0.5, 0.5);
-		octree.calculateKeyCoordinates(p, 0, keyCoordinates);
-		octree.set(keyCoordinates, 0, "test");
+		octree.calculateKeyCoordinates(p, octree.depth, keyCoordinates);
+		octree.set(keyCoordinates, octree.depth, "test");
 
 		const result = octree.getIntersectingNodes(raycaster);
 
 		assert.equal(result.length, 1, "should return one intersecting octant");
+		assert.equal(result[0].id.level, octree.depth);
 
 	});
 

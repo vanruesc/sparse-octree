@@ -42,7 +42,7 @@ describe("Octree", () => {
 
 		const octree = new Octree(root);
 
-		assert.equal(octree.getDepth(), 3, "should be able to compute the current tree depth");
+		assert.equal(octree.depth, 3, "should be able to compute the current tree depth");
 
 	});
 

@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { Box3, Vector3 } from "three";
-import { KeyDesign, Octree } from "linear-octree";
+import { KeyDesign, Octree, OctreeIterator } from "linear-octree";
 
 const bounds = new Box3(
 	new Vector3(-1, -1, -1),
@@ -26,8 +26,9 @@ describe("Octree", () => {
 		const keyDesign = new KeyDesign(32, 0, 21);
 		const octree = new Octree(bounds, keyDesign);
 		const levels = 1 + Math.max(keyDesign.x, keyDesign.y, keyDesign.z);
-		assert.equal(octree.getDepth(), levels - 1, "should return the tree depth");
-		assert.equal(octree.getLevels(), levels, "should return the levels");
+		assert.equal(octree.depth, levels - 1, "should return the tree depth");
+		assert.equal(octree.levels, levels, "should return the levels");
+		assert.deepEqual(octree.getCellSize(0, new Vector3()), bounds.getSize(new Vector3()));
 
 	});
 
@@ -37,8 +38,10 @@ describe("Octree", () => {
 		const octree = new Octree(bounds, keyDesign);
 
 		p.set(1, 1, 1);
+		assert.deepEqual(octree.calculateKeyCoordinates(p, 0, keyCoordinates), new Vector3(0, 0, 0));
+		assert.deepEqual(octree.calculateKeyCoordinates(p, 1, keyCoordinates), new Vector3(1, 0, 1));
 		keyDesign.getMaxKeyCoordinates(v);
-		octree.calculateKeyCoordinates(p, 0, keyCoordinates);
+		octree.calculateKeyCoordinates(p, octree.depth, keyCoordinates);
 		let key = keyDesign.packKey(keyCoordinates.x, keyCoordinates.y, keyCoordinates.z);
 
 		assert.deepEqual(keyCoordinates, v, "should return the max key coordinates");
@@ -46,7 +49,7 @@ describe("Octree", () => {
 
 		p.set(0, 0, 0);
 		v.divideScalar(2).round();
-		octree.calculateKeyCoordinates(p, 0, keyCoordinates);
+		octree.calculateKeyCoordinates(p, octree.depth, keyCoordinates);
 		key = keyDesign.packKey(keyCoordinates.x, keyCoordinates.y, keyCoordinates.z);
 
 		assert.deepEqual(keyCoordinates, v, "should return the center (+0.5) key coordinates");
@@ -61,10 +64,10 @@ describe("Octree", () => {
 		const data = "text";
 
 		p.set(0.5, 0, 0);
-		octree.calculateKeyCoordinates(p, 0, keyCoordinates);
-		octree.set(keyCoordinates, 0, data);
+		octree.calculateKeyCoordinates(p, octree.depth, keyCoordinates);
+		octree.set(keyCoordinates, octree.depth, data);
 
-		assert.equal(octree.get(keyCoordinates, 0), data, "should return the data");
+		assert.equal(octree.get(keyCoordinates, octree.depth), data, "should return the data");
 
 	});
 
@@ -75,11 +78,11 @@ describe("Octree", () => {
 		const data = "text";
 
 		p.set(0.5, 0, 0);
-		octree.calculateKeyCoordinates(p, 0, keyCoordinates);
-		octree.set(keyCoordinates, 0, data);
-		octree.delete(keyCoordinates, 0);
+		octree.calculateKeyCoordinates(p, octree.depth, keyCoordinates);
+		octree.set(keyCoordinates, octree.depth, data);
+		octree.delete(keyCoordinates);
 
-		assert.notEqual(octree.get(keyCoordinates, 0), data, "should no longer have the data");
+		assert.notEqual(octree.get(keyCoordinates, octree.depth), data, "should no longer have the data");
 
 	});
 
@@ -90,14 +93,14 @@ describe("Octree", () => {
 		const data = "text";
 
 		p.set(0, 0, 0);
-		octree.calculateKeyCoordinates(p, 0, keyCoordinates);
-		octree.set(keyCoordinates, 0, null);
+		octree.calculateKeyCoordinates(p, octree.depth, keyCoordinates);
+		octree.set(keyCoordinates, octree.depth, null);
 
 		p.set(1, 0.1, -0.7);
-		octree.calculateKeyCoordinates(p, 0, keyCoordinates);
-		octree.set(keyCoordinates, 0, data);
+		octree.calculateKeyCoordinates(p, octree.depth, keyCoordinates);
+		octree.set(keyCoordinates, octree.depth, data);
 
-		const octant = octree.getOctantByPoint(p, 0);
+		const octant = octree.getOctantByPoint(p);
 
 		assert.equal(octant?.data, data, "should find the right octant");
 
@@ -107,19 +110,22 @@ describe("Octree", () => {
 
 		const keyDesign = new KeyDesign(2, 2, 2);
 		const octree = new Octree(bounds, keyDesign);
-		octree.set(keyCoordinates.set(0, 0, 0), 0, "first leaf");
-		octree.set(keyCoordinates.set(1, 0, 0), 0, "second leaf");
+		octree.set(keyCoordinates.set(0, 0, 0), octree.depth, "first leaf");
+		octree.set(keyCoordinates.set(1, 0, 0), octree.depth, "second leaf");
 
 		const rootNodes = octree.findNodesByLevel(0);
 		const parentNodes = octree.findNodesByLevel(1);
-		const leafNodes = octree.findNodesByLevel(octree.getDepth());
+		const leafNodes = octree.findNodesByLevel(octree.depth);
 
 		assert.equal(rootNodes.length, 1);
 		assert.deepEqual({ ...rootNodes[0].min }, { ...bounds.min });
 		assert.deepEqual({ ...rootNodes[0].max }, { ...bounds.max });
+		assert.deepEqual(rootNodes, Array.from(new OctreeIterator(octree, 0)));
 		assert.deepEqual(parentNodes, Array.from(octree.octants(1)));
 		assert.equal(leafNodes.length, 2);
-		assert.deepEqual(leafNodes, Array.from(octree.octants(0)));
+		assert.deepEqual(leafNodes, Array.from(octree.octants()));
+		assert.deepEqual(Array.from(octree.octants(1), node => node.id.level), [1]);
+		assert.deepEqual(Array.from(octree, node => node.id.level), [2, 2]);
 
 	});
 

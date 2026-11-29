@@ -24,7 +24,7 @@ export class OctreeIterator<T> implements Iterator<OctantWrapper<T>>, Iterable<O
 	private cellSize: Vector3;
 
 	/**
-	 * The level.
+	 * The depth from the root.
 	 */
 
 	private level: number;
@@ -44,11 +44,12 @@ export class OctreeIterator<T> implements Iterator<OctantWrapper<T>>, Iterable<O
 	/**
 	 * Constructs a new octant iterator.
 	 *
+	 *
 	 * @param octree - An octree.
-	 * @param level - The level.
+	 * @param level - The depth from the root. Defaults to the finest depth.
 	 */
 
-	constructor(octree: Octree<T>, level = 0) {
+	constructor(octree: Octree<T>, level = octree.depth) {
 
 		this.octree = octree;
 		this.cellSize = new Vector3();
@@ -83,7 +84,8 @@ export class OctreeIterator<T> implements Iterator<OctantWrapper<T>>, Iterable<O
 	/**
 	 * Iterates over the octants.
 	 *
-	 * @return The next key.
+	 *
+	 * @return The next octant wrapper.
 	 */
 
 	next(): IteratorResult<OctantWrapper<T>> {
@@ -97,7 +99,7 @@ export class OctreeIterator<T> implements Iterator<OctantWrapper<T>>, Iterable<O
 			const octantWrapper = new OctantWrapper<T>();
 			const { x, y, z } = this.octree.keyDesign.unpackKey(value[0], octantWrapper.min);
 			octantWrapper.setBounds(x, y, z, this.cellSize, this.octree.min);
-			octantWrapper.id.key = value[0];
+			octantWrapper.id.set(value[0], this.level);
 			octantWrapper.octant = value[1];
 
 			result.value = octantWrapper;

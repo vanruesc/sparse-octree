@@ -146,7 +146,7 @@ export class OctreeHelper extends Group {
 		// Remove existing geometry.
 		this.dispose();
 
-		const depth = (this.octree !== null) ? this.octree.getDepth() : -1;
+		const depth = this.octree?.depth ?? -1;
 
 		for(let level = 0; level <= depth; ++level) {
 
