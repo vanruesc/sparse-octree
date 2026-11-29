@@ -129,4 +129,43 @@ describe("Octree", () => {
 
 	});
 
+	it("stores root data and preserves the root when clearing or changing the key design", () => {
+
+		const keyDesign = new KeyDesign(2);
+		const octree = new Octree<string>(bounds, keyDesign);
+		const root = octree.root.octant;
+		assert.equal(octree.getGrid(0).get(0), root);
+		assert.equal(octree.findNodesByLevel(0).length, 1);
+
+		octree.set(0, 0, "root");
+		octree.set(0, 1, "parent");
+		octree.set(0, 2, "leaf");
+		assert.equal(octree.get(0, 0), "root");
+		assert.equal(octree.getOctantByPoint(bounds.max, 0), root);
+		assert.throws(() => octree.set(1, 0, "invalid"), /out of bounds/);
+		assert.throws(() => octree.set(2, 1, "invalid"), /out of bounds/);
+
+		octree.delete(0);
+		assert.equal(octree.get(0, 1), "parent");
+		octree.set(0, 2, "leaf");
+		octree.delete(0, 1);
+		assert.equal(octree.get(0, 2), undefined);
+		assert.equal(octree.get(0, 0), "root");
+
+		octree.set(0, 2, "leaf");
+		octree.delete(0, 0);
+		assert.equal(octree.get(0, 2), undefined);
+		assert.equal(octree.get(0, 0), null);
+		assert.equal(octree.getGrid(0).get(0), root);
+
+		octree.set(0, 2, "old leaf");
+		keyDesign.set(0, 0, 0);
+		assert.equal(octree.depth, 0);
+		assert.deepEqual(Array.from(octree), Array.from(octree.octants(0)));
+		octree.set(0, 0, "only octant");
+		assert.equal(octree.getOctantByPoint(bounds.max)?.data, "only octant");
+		assert.equal(octree.cull({ intersectsBox: () => true })[0].id.level, 0);
+
+	});
+
 });
