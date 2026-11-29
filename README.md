@@ -1,4 +1,6 @@
-# Octree workspace
+# Sparse Octree
+
+A collection of sparse octree data structures and utilities.
 
 ## Packages
 
