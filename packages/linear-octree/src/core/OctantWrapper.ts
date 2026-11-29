@@ -112,16 +112,6 @@ export class OctantWrapper<T> implements Node {
 
 	}
 
-	getDimensions<V extends Vector3Like>(target: V): V {
-
-		const { min, max } = this;
-		target.x = max.x - min.x;
-		target.y = max.y - min.y;
-		target.z = max.z - min.z;
-		return target;
-
-	}
-
 	/**
 	 * Clones this octant wrapper.
 	 *

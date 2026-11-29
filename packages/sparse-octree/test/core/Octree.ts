@@ -35,17 +35,6 @@ describe("Octree", () => {
 
 	});
 
-	it("can compute its dimensions", () => {
-
-		const octree = new Octree(root);
-
-		assert.ok(
-			octree.getDimensions(new Vector3()).equals(new Vector3(2, 2, 2)),
-			"should be able to compute its dimensions"
-		);
-
-	});
-
 	it("can compute its depth", () => {
 
 		const root = new Octant(new Vector3(-1, -1, -1), new Vector3(1, 1, 1));

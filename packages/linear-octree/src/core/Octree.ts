@@ -339,12 +339,6 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 	}
 
-	getDimensions<V extends Vector3Like>(result: V): V {
-
-		return this.root.getDimensions(result);
-
-	}
-
 	getDepth(): number {
 
 		return this.grids.length - 1;
@@ -404,12 +398,13 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 	private updateCellSize(): void {
 
-		const cellSize = this.root.getDimensions(this.cellSize);
+		const { min, max } = this.root;
+		const keyDesign = this.keyDesign;
 
-		cellSize.set(
-			cellSize.x / this.keyDesign.rangeX,
-			cellSize.y / this.keyDesign.rangeY,
-			cellSize.z / this.keyDesign.rangeZ
+		this.cellSize.set(
+			(max.x - min.x) / keyDesign.rangeX,
+			(max.y - min.y) / keyDesign.rangeY,
+			(max.z - min.z) / keyDesign.rangeZ
 		);
 
 	}

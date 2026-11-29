@@ -21,13 +21,4 @@ export interface Node extends Box3Like {
 
 	readonly children?: readonly (Node | null)[] | null;
 
-	/**
-	 * Calculates the size of this node.
-	 *
-	 * @param result - A vector to store the result in.
-	 * @return A vector that describes the size of this node.
-	 */
-
-	getDimensions<T extends Vector3Like>(result: T): T;
-
 }

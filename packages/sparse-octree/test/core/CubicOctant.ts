@@ -27,17 +27,6 @@ describe("CubicOctant", () => {
 
 	});
 
-	it("can compute its dimensions", () => {
-
-		const octant = new CubicOctant(box.min, 2);
-
-		assert.ok(
-			octant.getDimensions(new Vector3()).equals(new Vector3(2, 2, 2)),
-			"should be able to compute its dimensions"
-		);
-
-	});
-
 	it("creates and reuses cubic children on demand", () => {
 
 		const octant = new CubicOctant(box.min, 2);

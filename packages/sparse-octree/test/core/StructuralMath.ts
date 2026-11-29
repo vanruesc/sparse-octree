@@ -16,9 +16,8 @@ it("copies input coordinates and supports plain vectors, rays, and cull intersec
 	max.y = 10;
 	p.x = 10;
 
-	const target = { x: 0, y: 0, z: 0 };
-	assert.strictEqual(octree.getDimensions(target), target);
-	assert.deepEqual(target, { x: 2, y: 2, z: 2 });
+	assert.deepEqual({ ...octree.min }, { x: -1, y: -1, z: -1 });
+	assert.deepEqual({ ...octree.max }, { x: 1, y: 1, z: 1 });
 	const center = octree.center;
 	assert.deepEqual({ ...center }, { x: 0, y: 0, z: 0 });
 

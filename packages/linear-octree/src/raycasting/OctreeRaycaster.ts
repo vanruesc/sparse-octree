@@ -184,7 +184,7 @@ export class OctreeRaycaster {
 		const rootOctant = octree.root.octant as IntermediateOctant<T>;
 
 		const keyDesign = octree.keyDesign;
-		const dimensions = octree.getDimensions(u);
+		const { min, max } = octree;
 		const maxBits = level; // = 1 + Math.max(keyDesign.x, keyDesign.y, keyDesign.z)
 
 		// This vector describes how many times each dimension should be doubled.
@@ -195,13 +195,13 @@ export class OctreeRaycaster {
 		);
 
 		// Temporarily stretch the dimensions to account for bit imbalance.
-		dimensions.set(
-			dimensions.x * (1 << bitDifference.x >>> 0),
-			dimensions.y * (1 << bitDifference.y >>> 0),
-			dimensions.z * (1 << bitDifference.z >>> 0)
+		const dimensions = u.set(
+			(max.x - min.x) * (1 << bitDifference.x >>> 0),
+			(max.y - min.y) * (1 << bitDifference.y >>> 0),
+			(max.z - min.z) * (1 << bitDifference.z >>> 0)
 		);
 
-		octantWrapper.setBounds(0, 0, 0, dimensions, octree.min);
+		octantWrapper.setBounds(0, 0, 0, dimensions, min);
 
 		if(rootOctant.children > 0) {
 

@@ -60,16 +60,6 @@ export class Octant<T = unknown> implements Node, DataContainer<T> {
 
 	}
 
-	getDimensions<V extends Vector3Like>(result: V): V {
-
-		const { min, max } = this;
-		result.x = max.x - min.x;
-		result.y = max.y - min.y;
-		result.z = max.z - min.z;
-		return result;
-
-	}
-
 	/**
 	 * Updates the bounds and the center.
 	 */

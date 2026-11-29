@@ -175,12 +175,6 @@ export class Octree<T extends Node = Node> implements Tree<T>, Iterable<T> {
 
 	}
 
-	getDimensions<V extends Vector3Like>(result: V): V {
-
-		return this.root.getDimensions(result);
-
-	}
-
 	/**
 	 * Recursively collects nodes that intersect with the given intersector.
 	 *

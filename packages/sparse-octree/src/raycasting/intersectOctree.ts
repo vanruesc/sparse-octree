@@ -1,9 +1,6 @@
 import { Node } from "../core/Node.js";
 import { RayLike } from "../math/RayLike.js";
-import { Vector3 } from "../math/Vector3.js";
 import { RaycastingFlags } from "./RaycastingFlags.js";
-
-const dimensions = /* @__PURE__ */ new Vector3();
 
 /**
  * Calculates ray projection parameters for the given octree and ray setup.
@@ -22,12 +19,11 @@ export function intersectOctree(octree: Node, ray: RayLike, flags: RaycastingFla
 	const maxY = max.y - min.y;
 	const maxZ = max.z - min.z;
 
-	const size = octree.getDimensions(dimensions);
 	const midpoint = octree.center;
 	const { origin, direction } = ray;
-	let ox = origin.x - midpoint.x + size.x * 0.5;
-	let oy = origin.y - midpoint.y + size.y * 0.5;
-	let oz = origin.z - midpoint.z + size.z * 0.5;
+	let ox = origin.x - midpoint.x + maxX * 0.5;
+	let oy = origin.y - midpoint.y + maxY * 0.5;
+	let oz = origin.z - midpoint.z + maxZ * 0.5;
 	let dx = direction.x;
 	let dy = direction.y;
 	let dz = direction.z;
@@ -38,7 +34,7 @@ export function intersectOctree(octree: Node, ray: RayLike, flags: RaycastingFla
 	// Handle rays with negative directions.
 	if(dx < 0.0) {
 
-		ox = size.x - ox;
+		ox = maxX - ox;
 		dx = -dx;
 		flags.value |= 4;
 
@@ -46,7 +42,7 @@ export function intersectOctree(octree: Node, ray: RayLike, flags: RaycastingFla
 
 	if(dy < 0.0) {
 
-		oy = size.y - oy;
+		oy = maxY - oy;
 		dy = -dy;
 		flags.value |= 2;
 
@@ -54,7 +50,7 @@ export function intersectOctree(octree: Node, ray: RayLike, flags: RaycastingFla
 
 	if(dz < 0.0) {
 
-		oz = size.z - oz;
+		oz = maxZ - oz;
 		dz = -dz;
 		flags.value |= 1;
 

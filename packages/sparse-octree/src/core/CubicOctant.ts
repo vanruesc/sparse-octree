@@ -103,23 +103,6 @@ export class CubicOctant<T = unknown> implements Node, DataContainer<T> {
 	}
 
 	/**
-	 * Returns the size of this octant as a vector.
-	 *
-	 * @param target - A target vector.
-	 * @return The size.
-	 */
-
-	getDimensions<V extends Vector3Like>(target: V): V {
-
-		const { size } = this;
-		target.x = size;
-		target.y = size;
-		target.z = size;
-		return target;
-
-	}
-
-	/**
 	 * Sets the bounds of the given child based on its layout position.
 	 *
 	 * @param child - The child node to update.

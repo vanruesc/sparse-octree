@@ -26,17 +26,6 @@ describe("OctantWrapper", () => {
 
 	});
 
-	it("can compute its dimensions", () => {
-
-		const octantWrapper = new OctantWrapper(new Octant(), box);
-
-		assert.ok(
-			octantWrapper.getDimensions(new Vector3()).equals(new Vector3(2, 2, 2)),
-			"should be able to compute its dimensions"
-		);
-
-	});
-
 	it("can check if it contains a point", () => {
 
 		const octantWrapper = new OctantWrapper(new Octant(), box);
