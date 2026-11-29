@@ -11,7 +11,9 @@ const levelColors = [
 ];
 
 /**
- * An octree helper.
+ * An octree wireframe helper.
+ *
+ * Wireframe colors are assigned by depth using a fixed palette that repeats every eight levels.
  */
 
 export class OctreeHelper extends Group {
@@ -42,7 +44,7 @@ export class OctreeHelper extends Group {
 	/**
 	 * The octree.
 	 *
-	 * @remarks Replacing the octree updates the helper geometry.
+	 * @remarks Assigning a different octree updates the helper geometry. Assigning `null` clears it.
 	 */
 
 	get octree(): Tree | null {
@@ -135,6 +137,8 @@ export class OctreeHelper extends Group {
 
 	/**
 	 * Updates the helper geometry.
+	 *
+	 * Call this after changing the current octree in place.
 	 */
 
 	update(): void {
@@ -155,7 +159,7 @@ export class OctreeHelper extends Group {
 	}
 
 	/**
-	 * Destroys the helper geometry.
+	 * Releases the helper's geometry and materials.
 	 */
 
 	override dispose(): void {
