@@ -31,4 +31,4 @@ catalog:
 
 catalogs:
   peers:
-    three: 0.x.x
+    three: ^0.186.0
