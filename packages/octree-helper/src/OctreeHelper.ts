@@ -164,12 +164,7 @@ export class OctreeHelper extends Group {
 
 	override dispose(): void {
 
-		// Object3D.dispose was added in three r186.
-		if(typeof super.dispose !== "undefined") {
-
-			super.dispose();
-
-		}
+		super.dispose();
 
 		const groups = this.children;
 
