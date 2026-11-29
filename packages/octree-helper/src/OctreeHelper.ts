@@ -2,6 +2,15 @@ import { BufferAttribute, BufferGeometry, Group, LineBasicMaterial, LineSegments
 import { edges, layout, Node, Tree } from "sparse-octree";
 
 /**
+ * Wireframe colors in depth order, starting at the root and repeating for deeper levels.
+ */
+
+const levelColors = [
+	0x56b4e9, 0xe69f00, 0x009e73, 0xcc79a7,
+	0xf0e442, 0x0072b2, 0xd55e00, 0xa6a6a6
+];
+
+/**
  * An octree helper.
  */
 
@@ -58,17 +67,16 @@ export class OctreeHelper extends Group {
 	 *
 	 * @param octants - An octree iterator.
 	 * @param octantCount - The size of the given sequence.
+	 * @param color - The wireframe color for this level.
 	 */
 
-	private createLineSegments(octants: Node[], octantCount: number): void {
+	private createLineSegments(octants: Node[], octantCount: number, color: number): void {
 
 		const iterator = octants[Symbol.iterator]();
 		const maxOctants = (Math.pow(2, 16) / 8) - 1;
 		const group = new Group();
 
-		const material = new LineBasicMaterial({
-			color: 0xffffff * Math.random()
-		});
+		const material = new LineBasicMaterial({ color });
 
 		// Create geometry in multiple runs to limit the amount of vertices.
 		for(let i = 0, l = 0, n = Math.ceil(octantCount / maxOctants); n > 0; --n) {
@@ -139,7 +147,8 @@ export class OctreeHelper extends Group {
 		for(let level = 0; level <= depth; ++level) {
 
 			const result = this.octree?.findNodesByLevel(level) ?? [];
-			this.createLineSegments(result, result.length);
+			const color = levelColors[level % levelColors.length];
+			this.createLineSegments(result, result.length, color);
 
 		}
 
