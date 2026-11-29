@@ -1,13 +1,11 @@
 import { Node } from "../core/Node.js";
 import { RayLike } from "../math/RayLike.js";
-import { Vector3 } from "../math/Vector3.js";
 import { RaycastingFlags } from "./RaycastingFlags.js";
 import { findEntryOctant } from "./findEntryOctant.js";
 import { findNextOctant } from "./findNextOctant.js";
 import { intersectOctree } from "./intersectOctree.js";
 
 const flags = /* @__PURE__ */ new RaycastingFlags();
-const v = /* @__PURE__ */ new Vector3();
 
 /**
  * Traverses the current octant and appends intersected leaves in ray order.
@@ -50,12 +48,12 @@ function raycastOctant(node: Node | null, ray: RayLike, tx0: number, ty0: number
 
 	const direction = ray.direction;
 	const origin = ray.origin;
-	const center = (direction.x === 0.0 || direction.y === 0.0 || direction.z === 0.0) ? node.getCenter(v) : v;
+	const center = (direction.x === 0.0 || direction.y === 0.0 || direction.z === 0.0) ? node.center : null;
 
 	// Section 3.3, equation 12: parallel axes use the spatial midpoint instead of averaging opposite infinities.
-	const txm = (direction.x === 0.0) ? ((origin.x < center.x) ? Infinity : -Infinity) : 0.5 * (tx0 + tx1);
-	const tym = (direction.y === 0.0) ? ((origin.y < center.y) ? Infinity : -Infinity) : 0.5 * (ty0 + ty1);
-	const tzm = (direction.z === 0.0) ? ((origin.z < center.z) ? Infinity : -Infinity) : 0.5 * (tz0 + tz1);
+	const txm = (direction.x === 0.0) ? ((origin.x < center!.x) ? Infinity : -Infinity) : 0.5 * (tx0 + tx1);
+	const tym = (direction.y === 0.0) ? ((origin.y < center!.y) ? Infinity : -Infinity) : 0.5 * (ty0 + ty1);
+	const tzm = (direction.z === 0.0) ? ((origin.z < center!.z) ? Infinity : -Infinity) : 0.5 * (tz0 + tz1);
 
 	const f = flags.value;
 	let currentOctant = findEntryOctant(tx0, ty0, tz0, txm, tym, tzm);

@@ -4,8 +4,6 @@ import { DataContainer } from "./DataContainer.js";
 import { Node } from "./Node.js";
 import { layout } from "./layout.js";
 
-const c = /* @__PURE__ */ new Vector3();
-
 /**
  * A cubic octant.
  *
@@ -14,15 +12,20 @@ const c = /* @__PURE__ */ new Vector3();
 
 export class CubicOctant<T = unknown> implements Node, DataContainer<T> {
 
-	min: Vector3Like;
-	children: CubicOctant<T>[] | null;
+	readonly min: Readonly<Vector3Like>;
 	data: T | null;
 
 	/**
-	 * The size of this octant.
+	 * @see {@link size}
 	 */
 
-	size: number;
+	private _size: number;
+
+	/**
+	 * @see {@link children}
+	 */
+
+	protected _children: (this | null)[] | null;
 
 	/**
 	 * Constructs a new cubic octant.
@@ -34,40 +37,68 @@ export class CubicOctant<T = unknown> implements Node, DataContainer<T> {
 	constructor(min?: Vector3Like, size = 0) {
 
 		this.min = (min === undefined) ? new Vector3() : Vector3.from(min);
-		this.size = size;
-		this.children = null;
+		this._size = size;
+		this._children = null;
 		this.data = null;
+
+	}
+
+	/**
+	 * The child slots in layout order. Null entries represent unallocated children.
+	 *
+	 * @remarks Leaf nodes have no children and return `null`.
+	 */
+
+	get children(): readonly (this | null)[] | null {
+
+		return this._children;
+
+	}
+
+	/**
+	 * The size of this octant.
+	 */
+
+	get size(): number {
+
+		return this._size;
 
 	}
 
 	/**
 	 * The upper bounds of this octant.
 	 *
-	 * Attention: Accessing this property creates a new vector!
+	 * @remarks Accessing this property creates a new vector.
 	 */
 
-	get max(): Vector3Like {
+	get max(): Readonly<Vector3Like> {
 
 		const { min, size } = this;
-		return new Vector3(min.x + size, min.y + size, min.z + size);
+
+		return new Vector3(
+			min.x + size,
+			min.y + size,
+			min.z + size
+		);
 
 	}
 
 	/**
-	 * Computes the center of this octant.
+	 * The midpoint of this octant's bounds.
 	 *
-	 * @param target - A target vector.
-	 * @return The center.
+	 * @remarks Accessing this property creates a new vector.
 	 */
 
-	getCenter<V extends Vector3Like>(target: V): V {
+	get center(): Readonly<Vector3Like> {
 
-		const { min } = this;
+		const min = this.min;
 		const halfSize = this.size * 0.5;
-		target.x = min.x + halfSize;
-		target.y = min.y + halfSize;
-		target.z = min.z + halfSize;
-		return target;
+
+		return new Vector3(
+			min.x + halfSize,
+			min.y + halfSize,
+			min.z + halfSize
+		);
 
 	}
 
@@ -89,31 +120,73 @@ export class CubicOctant<T = unknown> implements Node, DataContainer<T> {
 	}
 
 	/**
-	 * Splits this octant into eight smaller ones.
+	 * Sets the bounds of the given child based on its layout position.
+	 *
+	 * @param child - The child node to update.
+	 * @param index - The layout index of the child node.
 	 */
 
-	split(): void {
+	private updateChildBounds(child: this, index: number): void {
 
 		const min = this.min;
-		const mid = this.getCenter(c);
 		const halfSize = this.size * 0.5;
+		const combination = layout[index];
+		const childMin = child.min as Vector3Like;
 
-		const children: CubicOctant<T>[] = [];
-		this.children = children;
+		childMin.x = (combination[0] === 0) ? min.x : min.x + halfSize;
+		childMin.y = (combination[1] === 0) ? min.y : min.y + halfSize;
+		childMin.z = (combination[2] === 0) ? min.z : min.z + halfSize;
+		child._size = halfSize;
 
-		for(let i = 0; i < 8; ++i) {
+	}
 
-			const combination = layout[i];
-			const child = new (this.constructor as typeof CubicOctant<T>)();
+	/**
+	 * Constructs a fresh child node.
+	 *
+	 * @remarks The default implementation calls this octant's constructor without arguments. Override this method to
+	 * apply custom octant initialization logic. The child's lower bounds and size will be updated immediately afterward.
+	 * @return A new child octant.
+	 */
 
-			child.min.x = (combination[0] === 0) ? min.x : mid.x;
-			child.min.y = (combination[1] === 0) ? min.y : mid.y;
-			child.min.z = (combination[2] === 0) ? min.z : mid.z;
+	protected createChild(): this {
 
-			child.size = halfSize;
-			children[i] = child;
+		const Child = this.constructor as new () => this;
+		return new Child();
+
+	}
+
+	/**
+	 * Retrieves the child node at the given index. Creates missing nodes on demand.
+	 *
+	 * @remarks Existing data on this octant stays in place.
+	 * @param index - The child's layout index.
+	 * @return The child at the requested index.
+	 * @throws If the index is outside the layout or is not an integer.
+	 */
+
+	getChildAt(index: number): this {
+
+		if(!Number.isInteger(index) || index < 0 || index >= layout.length) {
+
+			throw new RangeError("Child index must be an integer from 0 to 7");
 
 		}
+
+		const children = this._children ?? layout.map(() => null);
+		const existingChild = children[index];
+
+		if(existingChild !== null && existingChild !== undefined) {
+
+			return existingChild;
+
+		}
+
+		const child = this.createChild();
+		this.updateChildBounds(child, index);
+		children[index] = child;
+		this._children ??= children;
+
+		return child;
 
 	}
 

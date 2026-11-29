@@ -129,12 +129,12 @@ function set<T>(point: Vector3Like, data: T, octree: PointOctree<T>, octant: Poi
 
 			}
 
-			octant.split();
 			octant.redistribute(bias);
 
 		}
 
-		octant = octant.getOrCreateChild(point, bias);
+		const index = octant.findChildIndex(point, bias);
+		octant = index < 0 ? null : octant.getChildAt(index);
 		++depth;
 
 	}
@@ -626,8 +626,8 @@ export class PointOctree<T = unknown> extends Octree<PointOctant<T>> {
 	/**
 	 * Constructs a new point octree.
 	 *
-	 * @param min - The lower bounds of the tree.
-	 * @param max - The upper bounds of the tree.
+	 * @param min - The lower bounds of the octree.
+	 * @param max - The upper bounds of the octree.
 	 * @param bias - An octant boundary bias. The octree is considered "loose" with a bias greater than 0.
 	 * @param maxPoints - The maximum amount of distinct points per leaf octant.
 	 * @param maxDepth - The maximum tree depth level, starting at 0.

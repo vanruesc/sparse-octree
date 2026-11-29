@@ -142,31 +142,36 @@ export class Octree<T extends Node = Node> implements Tree<T>, Iterable<T> {
 
 	}
 
-	get min(): Vector3Like {
+	get min(): Readonly<Vector3Like> {
 
 		return this.root.min;
 
 	}
 
-	get max(): Vector3Like {
+	get max(): Readonly<Vector3Like> {
 
 		return this.root.max;
 
 	}
 
 	/**
-	 * The root's child slots, or null when the root is a leaf.
+	 * A readonly view of the root's child slots, or null when the root is a leaf.
 	 */
 
-	get children(): NonNullable<T["children"]> | null {
+	get children(): Readonly<NonNullable<T["children"]>> | null {
 
-		return this.root.children ?? null;
+		const children: T["children"] = this.root.children;
+		return children ?? null;
 
 	}
 
-	getCenter<V extends Vector3Like>(result: V): V {
+	/**
+	 * The midpoint of the root octant's bounds.
+	 */
 
-		return this.root.getCenter(result);
+	get center(): Readonly<Vector3Like> {
+
+		return this.root.center;
 
 	}
 

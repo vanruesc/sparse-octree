@@ -302,11 +302,10 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 		});
 
-		const root = new OctantWrapper<T>(new IntermediateOctant<T>());
-		root.min = Vector3.from(bounds.min);
-		root.max = Vector3.from(bounds.max);
+		const root = new OctantWrapper<T>(new IntermediateOctant<T>(), bounds);
 		Object.freeze(root.min);
 		Object.freeze(root.max);
+		Object.freeze(root.center);
 		Object.freeze(root);
 		this.root = root;
 
@@ -330,9 +329,13 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 	}
 
-	getCenter<V extends Vector3Like>(result: V): V {
+	/**
+	 * The midpoint of the root octant's bounds.
+	 */
 
-		return this.root.getCenter(result);
+	get center(): Readonly<Vector3Like> {
+
+		return this.root.center;
 
 	}
 

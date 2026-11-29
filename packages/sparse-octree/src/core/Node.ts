@@ -8,16 +8,10 @@ import { Vector3Like } from "../math/Vector3Like.js";
 export interface Node extends Box3Like {
 
 	/**
-	 * The lower bounds of this node.
+	 * The midpoint of this node's bounds.
 	 */
 
-	min: Vector3Like;
-
-	/**
-	 * The upper bounds of the node.
-	 */
-
-	max: Vector3Like;
+	readonly center: Readonly<Vector3Like>;
 
 	/**
 	 * A list of child nodes.
@@ -25,16 +19,7 @@ export interface Node extends Box3Like {
 	 * @remarks Can be omitted or set to `null` if the node has no children.
 	 */
 
-	children?: (Node | null)[] | null;
-
-	/**
-	 * Calculates the center of this node.
-	 *
-	 * @param result - A vector to store the result in.
-	 * @return A vector that describes the center of this node.
-	 */
-
-	getCenter<T extends Vector3Like>(result: T): T;
+	readonly children?: readonly (Node | null)[] | null;
 
 	/**
 	 * Calculates the size of this node.

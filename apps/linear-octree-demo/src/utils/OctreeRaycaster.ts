@@ -163,7 +163,7 @@ export class OctreeRaycaster<T> extends Raycaster implements EventListenerObject
 			for(let i = 0, l = intersections.length; i < l; ++i) {
 
 				const x = intersections[i];
-				x.getCenter(p);
+				p.copy(x.center);
 				x.getDimensions(s);
 				mesh.setMatrixAt(i, m.compose(p, q, s));
 

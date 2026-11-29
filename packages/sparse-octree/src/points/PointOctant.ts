@@ -1,11 +1,9 @@
-import { layout } from "../core/layout.js";
 import { Octant } from "../core/Octant.js";
 import { Vector3 } from "../math/Vector3.js";
 import { Vector3Like } from "../math/Vector3Like.js";
 import { PointData } from "./PointData.js";
 
 const p = /* @__PURE__ */ new Vector3();
-const center = /* @__PURE__ */ new Vector3();
 
 /**
  * Selects the first biased half of a parent axis that contains a coordinate.
@@ -34,35 +32,7 @@ function findHalf(value: number, mid: number, bias: number): number {
  * @param T - The type of the data.
  */
 
-export class PointOctant<T = unknown> extends Octant<PointData<T>, null> {
-
-	declare children: (PointOctant<T> | null)[] | null;
-
-	/**
-	 * Constructs a new point octant.
-	 *
-	 * @param min - The lower bounds.
-	 * @param max - The upper bounds.
-	 */
-
-	constructor(min: Vector3Like, max: Vector3Like) {
-
-		super(min, max);
-
-	}
-
-	/**
-	 * Subdivides this octant into eight empty child slots.
-	 *
-	 * @remarks The current child octants will be discarded.
-	 * Call {@link redistribute} to move existing points into children.
-	 */
-
-	override split(): void {
-
-		this.children = layout.map(() => null);
-
-	}
+export class PointOctant<T = unknown> extends Octant<PointData<T>> {
 
 	/**
 	 * Finds the layout index of the octant that contains a point.
@@ -75,36 +45,12 @@ export class PointOctant<T = unknown> extends Octant<PointData<T>, null> {
 
 	findChildIndex(point: Vector3Like, bias: number): number {
 
-		const mid = this.getCenter(center);
+		const mid = this.center;
 		const x = findHalf(point.x, mid.x, bias);
 		const y = findHalf(point.y, mid.y, bias);
 		const z = findHalf(point.z, mid.z, bias);
 
 		return (x | y | z) < 0 ? -1 : (x << 2) | (y << 1) | z;
-
-	}
-
-	/**
-	 * Returns the child that owns a point in a subdivided octant, allocating it if needed.
-	 *
-	 * @param point - A point inside this octant's biased bounds.
-	 * @param bias - The boundary padding.
-	 * @return The containing child, or `null` if this octant is a leaf or no child region contains the point.
-	 * @internal
-	 */
-
-	getOrCreateChild(point: Vector3Like, bias: number): PointOctant<T> | null {
-
-		const children = this.children;
-		const index = this.findChildIndex(point, bias);
-
-		if(children === null || index < 0) {
-
-			return null;
-
-		}
-
-		return children[index] ??= this.createChild(index, this.getCenter(center)) as PointOctant<T>;
 
 	}
 
@@ -123,6 +69,7 @@ export class PointOctant<T = unknown> extends Octant<PointData<T>, null> {
 			Math.max(min.y, Math.min(max.y, point.y)),
 			Math.max(min.z, Math.min(max.z, point.z))
 		);
+
 		return Vector3.distanceToSquared(clampedPoint, point);
 
 	}
@@ -136,7 +83,7 @@ export class PointOctant<T = unknown> extends Octant<PointData<T>, null> {
 
 	distanceToCenterSquared(point: Vector3Like): number {
 
-		return Vector3.distanceToSquared(point, this.getCenter(p));
+		return Vector3.distanceToSquared(point, this.center);
 
 	}
 
@@ -169,7 +116,7 @@ export class PointOctant<T = unknown> extends Octant<PointData<T>, null> {
 	/**
 	 * Redistributes the points of this octant to its children.
 	 *
-	 * Has no effect if there are no points or if this octant has no children.
+	 * Allocates destination children as needed. Call this to subdivide a leaf that already contains points.
 	 *
 	 * @param bias - A proximity threshold. Default is `0`.
 	 */
@@ -178,7 +125,7 @@ export class PointOctant<T = unknown> extends Octant<PointData<T>, null> {
 
 		const pointData = this.data;
 
-		if(this.children === null || pointData === null) {
+		if(pointData === null) {
 
 			return;
 
@@ -190,10 +137,11 @@ export class PointOctant<T = unknown> extends Octant<PointData<T>, null> {
 		for(let i = 0, il = points.length; i < il; ++i) {
 
 			const point = points[i];
-			const child = this.contains(point, bias) ? this.getOrCreateChild(point, bias) : null;
+			const index = this.contains(point, bias) ? this.findChildIndex(point, bias) : -1;
 
-			if(child !== null) {
+			if(index >= 0) {
 
+				const child = this.getChildAt(index);
 				const childData = child.data ??= new PointData<T>();
 				childData.points.push(point);
 				childData.data.push(data[i]);
@@ -212,7 +160,7 @@ export class PointOctant<T = unknown> extends Octant<PointData<T>, null> {
 
 	merge(): void {
 
-		const children = this.children;
+		const children = this._children;
 
 		if(children === null) {
 
@@ -244,7 +192,7 @@ export class PointOctant<T = unknown> extends Octant<PointData<T>, null> {
 
 		}
 
-		this.children = null;
+		this._children = null;
 		this.data = pointData;
 
 	}

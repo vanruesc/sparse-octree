@@ -1,4 +1,4 @@
-import { Node, Vector3, Vector3Like } from "sparse-octree";
+import { Box3Like, Node, Vector3, Vector3Like } from "sparse-octree";
 import { Octant } from "./Octant.js";
 import { OctantId } from "./OctantId.js";
 
@@ -12,8 +12,14 @@ const p = /* @__PURE__ */ new Vector3();
 
 export class OctantWrapper<T> implements Node {
 
-	min: Vector3Like;
-	max: Vector3Like;
+	readonly min: Readonly<Vector3Like>;
+	readonly max: Readonly<Vector3Like>;
+
+	/**
+	 * The midpoint of this wrapper's current bounds.
+	 */
+
+	readonly center: Readonly<Vector3Like>;
 
 	/**
 	 * The octant.
@@ -31,12 +37,15 @@ export class OctantWrapper<T> implements Node {
 	 * Constructs a new octant wrapper.
 	 *
 	 * @param octant - An octant.
+	 * @param bounds - The initial bounds. Defaults to a box at the origin.
 	 */
 
-	constructor(octant: Octant<T> | null = null) {
+	constructor(octant: Octant<T> | null = null, bounds?: Box3Like) {
 
-		this.min = new Vector3();
-		this.max = new Vector3();
+		this.min = (bounds === undefined) ? new Vector3() : Vector3.from(bounds.min);
+		this.max = (bounds === undefined) ? new Vector3() : Vector3.from(bounds.max);
+		this.center = new Vector3();
+		this.updateCenter();
 
 		this.octant = octant;
 		this.id = new OctantId();
@@ -55,12 +64,9 @@ export class OctantWrapper<T> implements Node {
 		this.octant = octantWrapper.octant;
 		this.id.copy(octantWrapper.id);
 		const { min, max } = octantWrapper;
-		this.min.x = min.x;
-		this.min.y = min.y;
-		this.min.z = min.z;
-		this.max.x = max.x;
-		this.max.y = max.y;
-		this.max.z = max.z;
+		(this.min as Vector3).set(min.x, min.y, min.z);
+		(this.max as Vector3).set(max.x, max.y, max.z);
+		this.updateCenter();
 
 		return this;
 
@@ -79,23 +85,30 @@ export class OctantWrapper<T> implements Node {
 
 	setBounds(keyX: number, keyY: number, keyZ: number, cellSize: Vector3Like, origin: Vector3Like): void {
 
-		const { min, max } = this;
+		const min = this.min as Vector3Like;
+		const max = this.max as Vector3Like;
 		min.x = keyX * cellSize.x + origin.x;
 		min.y = keyY * cellSize.y + origin.y;
 		min.z = keyZ * cellSize.z + origin.z;
 		max.x = min.x + cellSize.x;
 		max.y = min.y + cellSize.y;
 		max.z = min.z + cellSize.z;
+		this.updateCenter();
 
 	}
 
-	getCenter<V extends Vector3Like>(target: V): V {
+	/**
+	 * Refreshes the midpoint after the wrapper's bounds change.
+	 */
+
+	private updateCenter(): void {
 
 		const { min, max } = this;
-		target.x = (min.x + max.x) * 0.5;
-		target.y = (min.y + max.y) * 0.5;
-		target.z = (min.z + max.z) * 0.5;
-		return target;
+		(this.center as Vector3).set(
+			(min.x + max.x) * 0.5,
+			(min.y + max.y) * 0.5,
+			(min.z + max.z) * 0.5
+		);
 
 	}
 
@@ -150,7 +163,7 @@ export class OctantWrapper<T> implements Node {
 
 	distanceToCenterSquared(point: Vector3Like): number {
 
-		return Vector3.distanceToSquared(point, this.getCenter(p));
+		return Vector3.distanceToSquared(point, this.center);
 
 	}
 

@@ -3,7 +3,6 @@ import { RayLike } from "../math/RayLike.js";
 import { Vector3 } from "../math/Vector3.js";
 import { RaycastingFlags } from "./RaycastingFlags.js";
 
-const center = /* @__PURE__ */ new Vector3();
 const dimensions = /* @__PURE__ */ new Vector3();
 
 /**
@@ -24,7 +23,7 @@ export function intersectOctree(octree: Node, ray: RayLike, flags: RaycastingFla
 	const maxZ = max.z - min.z;
 
 	const size = octree.getDimensions(dimensions);
-	const midpoint = octree.getCenter(center);
+	const midpoint = octree.center;
 	const { origin, direction } = ray;
 	let ox = origin.x - midpoint.x + size.x * 0.5;
 	let oy = origin.y - midpoint.y + size.y * 0.5;
