@@ -34,7 +34,7 @@ const bounds = {
 const octree = new Octree<string>(bounds, keyDesign);
 
 // Octree operations expect Uint key coordinates.
-const level = 0; // Octants of every level can store data.
+const level = octree.depth; // Octants of every level can store data.
 const keyCoordinates = { x: 0, y: 0, z: 0 };
 const worldPosition = { x: 0.5, y: 0.5, z: 0.5 };
 octree.calculateKeyCoordinates(worldPosition, level, keyCoordinates);
