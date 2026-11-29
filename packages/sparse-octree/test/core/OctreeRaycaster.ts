@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { Box3, Ray, Raycaster, Vector3 } from "three";
-import { intersectOctree, Octant, Octree, RaycastingFlags } from "sparse-octree";
+import { intersectOctree, layout, Octant, Octree, RaycastingFlags } from "sparse-octree";
 
 const root = new Octant(
 	new Vector3(-1, -1, -1),
@@ -17,25 +17,29 @@ describe("OctreeRaycaster", () => {
 			new Vector3(0, 0, -1)
 		);
 
-		root.split();
+		const near = root.getChildAt(7);
+		const far = root.getChildAt(6);
 
 		const octree = new Octree(root);
 		const intersects = octree.getIntersectingNodes(raycaster);
 
-		assert.equal(intersects.length, 2, "should return 2 intersecting octants");
-		assert.equal(intersects[0], root.children![7], "should return octant #8");
+		assert.deepEqual(intersects, [near, far]);
 
 	});
 
 	it("finds octants for rays parallel to the outer faces", () => {
 
-		for(const split of [false, true]) {
+		for(const subdivided of [false, true]) {
 
 			const root = new Octant(new Vector3(-1, -1, -1), new Vector3(1, 1, 1));
 
-			if(split) {
+			if(subdivided) {
 
-				root.split();
+				for(const index of layout.keys()) {
+
+					root.getChildAt(index);
+
+				}
 
 			}
 
@@ -105,11 +109,15 @@ describe("OctreeRaycaster", () => {
 		const root = new Octant(new Vector3(2, -3, 5), new Vector3(6, 1, 13));
 		const octree = new Octree(root);
 
-		root.split();
+		for(const index of layout.keys()) {
 
-		for(const child of root.children!) {
+			const child = root.getChildAt(index);
 
-			child.split();
+			for(const childIndex of layout.keys()) {
+
+				child.getChildAt(childIndex);
+
+			}
 
 		}
 

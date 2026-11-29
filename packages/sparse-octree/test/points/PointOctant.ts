@@ -16,7 +16,7 @@ describe("PointOctant", () => {
 
 	});
 
-	it("allocates children when points are redistributed after a split", () => {
+	it("allocates children when points are redistributed from a leaf", () => {
 
 		const octant = new PointOctant<string>(box.min, box.max);
 		const point = new Vector3(0.5, 0.5, 0.5);
@@ -25,13 +25,14 @@ describe("PointOctant", () => {
 		pointData.data.push("point");
 		octant.data = pointData;
 
-		octant.split();
-		assert.deepEqual<unknown>(octant.children, [null, null, null, null, null, null, null, null]);
-		assert.equal(octant.data, pointData);
+		assert.equal(octant.children, null);
 
 		octant.redistribute();
 		assert.equal(octant.data, null);
-		assert.deepEqual(octant.children?.[7]?.data, pointData);
+		const child = octant.children?.[7];
+		assert.deepEqual(octant.children, [null, null, null, null, null, null, null, child]);
+		assert.deepEqual(child?.data, pointData);
+		assert.deepEqual({ ...child?.center }, { x: 0.5, y: 0.5, z: 0.5 });
 
 	});
 
@@ -63,7 +64,7 @@ describe("PointOctant", () => {
 
 		assert.equal(
 			octant.distanceToCenterSquared(point),
-			octant.getCenter(new Vector3()).distanceToSquared(point),
+			point.distanceToSquared(octant.center),
 			"should calculate the squared distance"
 		);
 

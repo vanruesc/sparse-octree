@@ -23,7 +23,8 @@ describe("OctreeIterator", () => {
 
 	it("iterates over all leaf octants", () => {
 
-		root.split();
+		root.getChildAt(0);
+		root.getChildAt(7);
 
 		const octree = new Octree(root);
 		const iterator = octree.leaves();
@@ -36,13 +37,14 @@ describe("OctreeIterator", () => {
 
 		}
 
-		assert.equal(i, 8, "should return eight leaf octants");
+		assert.equal(i, 2, "should return both allocated leaf octants");
 
 	});
 
 	it("can cull leaf octants", () => {
 
-		root.split();
+		root.getChildAt(0);
+		root.getChildAt(7);
 
 		const octree = new Octree(root);
 		const iterator = octree.leaves(region);

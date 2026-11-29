@@ -29,7 +29,7 @@ describe("Octree", () => {
 		const octree = new Octree(root);
 
 		assert.ok(
-			octree.getCenter(new Vector3()).equals(new Vector3(0, 0, 0)),
+			new Vector3().copy(octree.center).equals(new Vector3(0, 0, 0)),
 			"should be able to compute its center"
 		);
 
@@ -48,9 +48,8 @@ describe("Octree", () => {
 
 	it("can compute its depth", () => {
 
-		root.split();
-		root.children![0].split();
-		root.children![0].children![0].split();
+		const root = new Octant(new Vector3(-1, -1, -1), new Vector3(1, 1, 1));
+		root.getChildAt(0).getChildAt(0).getChildAt(0);
 
 		const octree = new Octree(root);
 
@@ -60,15 +59,14 @@ describe("Octree", () => {
 
 	it("finds octants by depth level", () => {
 
-		root.split();
-		root.children![0].split();
-		root.children![7].split();
+		const root = new Octant(new Vector3(-1, -1, -1), new Vector3(1, 1, 1));
+		const lower = root.getChildAt(0).getChildAt(1);
+		const upper = root.getChildAt(7).getChildAt(3);
 
 		const octree = new Octree(root);
 		const octants = octree.findNodesByLevel(2);
 
-		assert.ok(Array.isArray(octants), "should return a list");
-		assert.equal(octants.length, 16, "should find all octants");
+		assert.deepEqual(octants, [lower, upper], "should find only allocated octants");
 
 	});
 

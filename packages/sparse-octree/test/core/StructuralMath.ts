@@ -19,8 +19,8 @@ it("copies input coordinates and supports plain vectors, rays, and cull intersec
 	const target = { x: 0, y: 0, z: 0 };
 	assert.strictEqual(octree.getDimensions(target), target);
 	assert.deepEqual(target, { x: 2, y: 2, z: 2 });
-	assert.strictEqual(octree.getCenter(target), target);
-	assert.deepEqual(target, { x: 0, y: 0, z: 0 });
+	const center = octree.center;
+	assert.deepEqual({ ...center }, { x: 0, y: 0, z: 0 });
 
 	const intersector: BoxIntersector = { intersectsBox: box => box.max.x > 0 };
 	assert.deepEqual(octree.cull(intersector), [...octree.leaves(intersector)]);
@@ -35,14 +35,14 @@ it("copies input coordinates and supports plain vectors, rays, and cull intersec
 
 	const hit = octree.raycastClosest(raycaster);
 	assert.equal(hit?.data, "center");
-	assert.deepEqual({ ...hit?.point }, target);
+	assert.deepEqual({ ...hit?.point }, { ...center });
 	assert.ok(hit !== null && hit.point !== null);
 	hit.point.x = 10;
 
-	const nearest = octree.findNearestPoint(target);
+	const nearest = octree.findNearestPoint(center);
 	assert.equal(nearest?.data, "center");
 	assert.ok(nearest !== null && nearest.point !== null);
 	nearest.point.y = 10;
-	assert.equal(octree.get(target), "center");
+	assert.equal(octree.get(center), "center");
 
 });

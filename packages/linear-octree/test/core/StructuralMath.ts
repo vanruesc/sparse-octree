@@ -12,6 +12,7 @@ it("supports plain bounds, coordinate targets, cull intersectors, and rays", () 
 	const tree = new Octree<string>(bounds, keyDesign);
 	bounds.min.x = -100;
 	assert.equal(tree.min.x, -1);
+	assert.deepEqual({ ...tree.center }, { x: 0, y: 0, z: 0 });
 
 	const key = { x: 0, y: 0, z: 0 };
 	const position = { x: 0.5, y: 1, z: 1.5 };
@@ -21,6 +22,7 @@ it("supports plain bounds, coordinate targets, cull intersectors, and rays", () 
 	tree.set(key, 0, "sample");
 
 	const [octant] = tree;
+	assert.deepEqual({ ...octant.center }, position);
 	assert.equal(octant.distanceToCenterSquared(position), 0);
 	assert.equal(octant.distanceToSquared(position), 0);
 	assert.equal(tree.getOctantByPoint(position)?.data, "sample");

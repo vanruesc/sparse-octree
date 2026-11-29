@@ -18,22 +18,17 @@ describe("OctantWrapper", () => {
 
 	it("can compute its center", () => {
 
-		const octantWrapper = new OctantWrapper(new Octant());
-		octantWrapper.min = { ...box.min };
-		octantWrapper.max = { ...box.max };
+		const octantWrapper = new OctantWrapper(new Octant(), { min: box.min, max: new Vector3(3, 5, 7) });
+		const center = { x: 1, y: 2, z: 3 };
 
-		assert.ok(
-			octantWrapper.getCenter(new Vector3()).equals(new Vector3(0, 0, 0)),
-			"should be able to compute its center"
-		);
+		assert.deepEqual({ ...octantWrapper.center }, center);
+		assert.deepEqual({ ...octantWrapper.clone().center }, center);
 
 	});
 
 	it("can compute its dimensions", () => {
 
-		const octantWrapper = new OctantWrapper(new Octant());
-		octantWrapper.min = { ...box.min };
-		octantWrapper.max = { ...box.max };
+		const octantWrapper = new OctantWrapper(new Octant(), box);
 
 		assert.ok(
 			octantWrapper.getDimensions(new Vector3()).equals(new Vector3(2, 2, 2)),
@@ -44,9 +39,7 @@ describe("OctantWrapper", () => {
 
 	it("can check if it contains a point", () => {
 
-		const octantWrapper = new OctantWrapper(new Octant());
-		octantWrapper.min = { ...box.min };
-		octantWrapper.max = { ...box.max };
+		const octantWrapper = new OctantWrapper(new Octant(), box);
 
 		assert.ok(
 			octantWrapper.containsPoint(new Vector3(0, 0, 0)),
