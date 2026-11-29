@@ -205,8 +205,8 @@ catalogs:
       specifier: ^10.16.0
       version: 10.16.0
     eslint-config-aether:
-      specifier: ^3.3.1
-      version: 3.3.1
+      specifier: ^3.3.2
+      version: 3.3.2
     npm-run-all:
       specifier: ^4.1.5
       version: 4.1.5
@@ -253,7 +253,7 @@ importers:
         version: 10.16.0(supports-color@7.2.0)
       eslint-config-aether:
         specifier: 'catalog:'
-        version: 3.3.1(eslint@10.16.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+        version: 3.3.2(eslint@10.16.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       npm-run-all:
         specifier: 'catalog:'
         version: 4.1.5
@@ -1102,8 +1102,8 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-config-aether@3.3.1:
-    resolution: {integrity: sha512-3qjNefi+sFw4v61DHfieZxUfOG6qvEiVdjPC47AxX/vFL/OJuNuKu8RJsnsY5P0jLubmPBX7EDL6C3yghAGc9g==}
+  eslint-config-aether@3.3.2:
+    resolution: {integrity: sha512-qo8uKrQHl3jxKtmQTWweY0umo2qF76jFpjL0S7XYJ0t21a9b39woj6J1h3RdvFQTaO6kdkDucIyQVNRul+4SOQ==}
     engines: {node: '>= 22.22.2'}
     peerDependencies:
       eslint: '>=10 <11'
@@ -2870,7 +2870,7 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-config-aether@3.3.1(eslint@10.16.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3):
+  eslint-config-aether@3.3.2(eslint@10.16.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3):
     dependencies:
       '@eslint/core': 1.2.1
       '@eslint/js': 10.0.1(eslint@10.16.0(supports-color@7.2.0))
