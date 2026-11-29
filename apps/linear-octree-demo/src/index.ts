@@ -135,7 +135,6 @@ window.addEventListener("load", () => {
 		fillOctree(tree);
 		octree = tree;
 		octreeHelper.octree = tree;
-		octreeHelper.update();
 		applyLevelMask();
 		octreeRaycaster.setOctree(tree);
 		frustumCuller.setOctree(tree);

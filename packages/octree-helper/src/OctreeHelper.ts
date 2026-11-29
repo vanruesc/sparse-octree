@@ -11,7 +11,7 @@ export class OctreeHelper extends Group {
 	 * The octree.
 	 */
 
-	octree: Tree | null;
+	private _octree: Tree | null;
 
 	/**
 	 * Constructs a new octree helper.
@@ -24,9 +24,32 @@ export class OctreeHelper extends Group {
 		super();
 
 		this.name = "OctreeHelper";
-		this.octree = octree;
+		this._octree = octree;
 
 		this.update();
+
+	}
+
+	/**
+	 * The octree.
+	 *
+	 * @remarks Replacing the octree updates the helper geometry.
+	 */
+
+	get octree(): Tree | null {
+
+		return this._octree;
+
+	}
+
+	set octree(value: Tree | null) {
+
+		if(this._octree !== value) {
+
+			this._octree = value;
+			this.update();
+
+		}
 
 	}
 
