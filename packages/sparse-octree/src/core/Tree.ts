@@ -17,7 +17,7 @@ export interface Tree<T extends Node = Node> extends Node {
 	/**
 	 * Fetches all nodes of a specific depth level.
 	 *
-	 * @param level - The depth level.
+	 * @param level - The depth level, where 0 is the root level.
 	 * @return The nodes.
 	 */
 

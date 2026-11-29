@@ -107,12 +107,19 @@ describe("Octree", () => {
 
 		const keyDesign = new KeyDesign(2, 2, 2);
 		const octree = new Octree(bounds, keyDesign);
-		octree.set(keyCoordinates.set(0, 0, 0), 0, "test");
+		octree.set(keyCoordinates.set(0, 0, 0), 0, "first leaf");
+		octree.set(keyCoordinates.set(1, 0, 0), 0, "second leaf");
 
-		const nodes = octree.findNodesByLevel(0);
+		const rootNodes = octree.findNodesByLevel(0);
+		const parentNodes = octree.findNodesByLevel(1);
+		const leafNodes = octree.findNodesByLevel(octree.getDepth());
 
-		assert.ok(Array.isArray(nodes), "should return a list");
-		assert.equal(nodes.length, 1, "should find all nodes");
+		assert.equal(rootNodes.length, 1);
+		assert.deepEqual({ ...rootNodes[0].min }, { ...bounds.min });
+		assert.deepEqual({ ...rootNodes[0].max }, { ...bounds.max });
+		assert.deepEqual(parentNodes, Array.from(octree.octants(1)));
+		assert.equal(leafNodes.length, 2);
+		assert.deepEqual(leafNodes, Array.from(octree.octants(0)));
 
 	});
 

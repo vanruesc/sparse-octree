@@ -205,7 +205,7 @@ export class Octree<T extends Node = Node> implements Tree<T>, Iterable<T> {
 	/**
 	 * Fetches all nodes of a specific depth level.
 	 *
-	 * @param level - The depth level.
+	 * @param level - The depth level, where 0 is the root level.
 	 * @return The nodes.
 	 */
 

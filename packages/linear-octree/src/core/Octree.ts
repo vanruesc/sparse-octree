@@ -250,6 +250,9 @@ function cull<T>(octree: Octree<T>, octant: IntermediateOctant<T>,
  * This linear implementation offers constant time access to octants at any depth level as well as octant neighbours
  * and parent nodes.
  *
+ * Key operations and {@link Octree.octants | octants()} use grid levels, with the finest grid at level `0`.
+ * {@link Octree.findNodesByLevel | findNodesByLevel()} counts depth from the root.
+ *
  * @param T - The type of the octant data.
  */
 
@@ -345,9 +348,16 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 
 	}
 
+	/**
+	 * Fetches all nodes of a specific depth level.
+	 *
+	 * @param level - The depth from the root, where `0` is the root level.
+	 * @return The nodes.
+	 */
+
 	findNodesByLevel(level: number): Node[] {
 
-		return Array.from(this.octants(level));
+		return Array.from(this.octants(this.getDepth() - level));
 
 	}
 
@@ -672,7 +682,7 @@ export class Octree<T> implements Tree, Iterable<OctantWrapper<T>> {
 	 * The octants returned by this iterator are augmented wrappers with explicit positional information.
 	 *
 	 * @see {@link OctantWrapper}
-	 * @param level - The depth level.
+	 * @param level - The grid level, where 0 is the finest level.
 	 * @return An octree iterator.
 	 */
 
