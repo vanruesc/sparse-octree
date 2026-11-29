@@ -47,12 +47,15 @@ export class PointData<T = unknown> {
 
 		const threshold = getPointThreshold(raycaster);
 		const thresholdSq = threshold * threshold;
+		const { origin, direction } = raycaster.ray;
+		const near = raycaster.near ?? 0;
+		const far = raycaster.far ?? Infinity;
 		const points = this.points;
 		const data = this.data;
 
 		for(let i = 0, l = points.length; i < l; ++i) {
 
-			if(hit.testPoint(raycaster, points[i], thresholdSq)) {
+			if(hit.testPoint(origin, direction, points[i], thresholdSq, near, far)) {
 
 				result.push(hit.toIntersection(data[i]));
 
@@ -75,6 +78,9 @@ export class PointData<T = unknown> {
 
 		const threshold = getPointThreshold(raycaster);
 		const thresholdSq = threshold * threshold;
+		const { origin, direction } = raycaster.ray;
+		const near = raycaster.near ?? 0;
+		const far = raycaster.far ?? Infinity;
 		const points = this.points;
 		const data = this.data;
 
@@ -83,7 +89,8 @@ export class PointData<T = unknown> {
 		for(let i = 0, l = points.length; i < l; ++i) {
 
 			// Keep the first hit at a given distance, matching the stable order of raycast().
-			if(hit.testPoint(raycaster, points[i], thresholdSq) && (result === null || hit.distance < result.distance)) {
+			if(hit.testPoint(origin, direction, points[i], thresholdSq, near, far) &&
+				(result === null || hit.distance < result.distance)) {
 
 				if(result === null) {
 

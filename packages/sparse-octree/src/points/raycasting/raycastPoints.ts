@@ -65,7 +65,7 @@ function raycastOctant<T>(octant: PointOctant<T>, visit: (data: PointData<T>) =>
 
 			const child = children[i + j];
 
-			if(child === null || (child.children === null && child.data === null)) {
+			if(child === null) {
 
 				continue;
 
@@ -78,7 +78,15 @@ function raycastOctant<T>(octant: PointOctant<T>, visit: (data: PointData<T>) =>
 			// Keep boundary contacts, but reject intervals that can only start at infinity.
 			if(childEntry <= childExit && childEntry < Infinity) {
 
-				raycastOctant(child, visit, padding, x, y, z, flags, childEntry, childExit);
+				if(child.children !== null) {
+
+					raycastOctant(child, visit, padding, x, y, z, flags, childEntry, childExit);
+
+				} else if(child.data !== null) {
+
+					visit(child.data);
+
+				}
 
 			}
 

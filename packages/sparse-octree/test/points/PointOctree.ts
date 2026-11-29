@@ -608,6 +608,30 @@ describe("PointOctree", () => {
 
 	});
 
+	it("projects points behind the ray onto its origin", () => {
+
+		const origin = new Vector3(0, 0, 0);
+		const raycaster = new Raycaster(origin, new Vector3(1, 0, 0), 0, 0);
+		raycaster.params.Points.threshold = 0.25;
+
+		for(const maxPoints of [1, 8]) {
+
+			const octree = new PointOctree<string>(box.min, box.max, 0, maxPoints);
+			octree.set(new Vector3(-0.125, 0, 0), "behind");
+			octree.set(new Vector3(-0.25, 0, 0), "at threshold");
+			octree.set(new Vector3(0.125, 0, 0), "beyond far limit");
+
+			const hits = octree.raycast(raycaster);
+			assert.deepEqual(hits.map(hit => hit.data), ["behind"]);
+			assert.equal(hits[0].distance, 0);
+			assert.equal(hits[0].distanceToRay, 0.125);
+			assert.deepEqual({ ...hits[0].point }, { x: 0, y: 0, z: 0 });
+			assert.deepEqual(octree.raycastClosest(raycaster), hits[0]);
+
+		}
+
+	});
+
 	it("raycasts points directly on a ray along an upper boundary", () => {
 
 		for(const maxPoints of [8, 1]) {

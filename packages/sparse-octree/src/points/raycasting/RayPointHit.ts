@@ -1,4 +1,3 @@
-import { RaycasterLike } from "../../math/RaycasterLike.js";
 import { Vector3 } from "../../math/Vector3.js";
 import { Vector3Like } from "../../math/Vector3Like.js";
 import { RayPointIntersection } from "./RayPointIntersection.js";
@@ -44,43 +43,50 @@ export class RayPointHit {
 	/**
 	 * Projects a point onto the ray and checks the threshold and distance limits.
 	 *
-	 * @param raycaster - The raycaster.
+	 * @param origin - The origin of the ray.
+	 * @param direction - The unit direction of the ray.
 	 * @param point - The point to test.
 	 * @param thresholdSq - The squared point threshold.
+	 * @param near - The inclusive minimum distance from the ray origin.
+	 * @param far - The inclusive maximum distance from the ray origin.
 	 * @return Whether the point hits. The stored hit data is valid when this method returns true.
 	 */
 
-	testPoint(raycaster: RaycasterLike, point: Vector3Like, thresholdSq: number): boolean {
+	testPoint(origin: Vector3Like, direction: Vector3Like, point: Vector3Like, thresholdSq: number,
+		near: number, far: number): boolean {
 
-		const { origin, direction } = raycaster.ray;
+		const { x: ox, y: oy, z: oz } = origin;
+		const { x: ux, y: uy, z: uz } = direction;
+		const { x: px, y: py, z: pz } = point;
+		const projection = (px - ox) * ux + (py - oy) * uy + (pz - oz) * uz;
 
-		const projection = (
-			(point.x - origin.x) * direction.x +
-			(point.y - origin.y) * direction.y +
-			(point.z - origin.z) * direction.z
-		);
+		let x = ox;
+		let y = oy;
+		let z = oz;
 
-		const behind = projection < 0.0;
+		// Keep the ray origin for points behind it and let NaN projections fail the threshold check.
+		if(!(projection < 0.0)) {
 
-		const x = behind ? origin.x : origin.x + direction.x * projection;
-		const y = behind ? origin.y : origin.y + direction.y * projection;
-		const z = behind ? origin.z : origin.z + direction.z * projection;
+			x += ux * projection;
+			y += uy * projection;
+			z += uz * projection;
 
-		const dx = x - point.x;
-		const dy = y - point.y;
-		const dz = z - point.z;
+		}
 
+		const dx = x - px;
+		const dy = y - py;
+		const dz = z - pz;
 		const distanceToRaySq = dx * dx + dy * dy + dz * dz;
 
 		if(distanceToRaySq < thresholdSq) {
 
-			const ox = origin.x - x;
-			const oy = origin.y - y;
-			const oz = origin.z - z;
+			const rx = ox - x;
+			const ry = oy - y;
+			const rz = oz - z;
 
-			const distance = Math.sqrt(ox * ox + oy * oy + oz * oz);
+			const distance = Math.sqrt(rx * rx + ry * ry + rz * rz);
 
-			if(distance >= (raycaster.near ?? 0) && distance <= (raycaster.far ?? Infinity)) {
+			if(distance >= near && distance <= far) {
 
 				this.point.set(x, y, z);
 				this.distance = distance;
