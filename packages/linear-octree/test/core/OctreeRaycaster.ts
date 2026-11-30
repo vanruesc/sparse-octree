@@ -52,9 +52,7 @@ describe("OctreeRaycaster", () => {
 
 	});
 
-	it("rejects hits outside the actual bounds of an anisotropic octant", {
-		todo: "Ray traversal can report hits in stretched bounds"
-	}, () => {
+	it("rejects hits outside the actual bounds of an anisotropic octant", () => {
 
 		const bounds = new Box3(new Vector3(), new Vector3(1, 1, 1));
 		const octree = new Octree<string>(bounds, new KeyDesign(2, 0, 0));

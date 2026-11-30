@@ -9,6 +9,7 @@ import {
 	intersectOctree
 } from "sparse-octree";
 
+import { RaycastContext } from "./RaycastContext.js";
 import { IntermediateOctant } from "../core/IntermediateOctant.js";
 import { OctantWrapper } from "../core/OctantWrapper.js";
 import { Octree } from "../core/Octree.js";
@@ -21,9 +22,8 @@ const v = /* @__PURE__ */ new Vector3();
 /**
  * Recursively traverses the given octant to find (pseudo) leaf octants that intersect with the given ray.
  *
- * @param octree - The octree.
+ * @param context - The shared raycast inputs and results.
  * @param octant - The current octant.
- * @param ray - The original ray, used to resolve parallel axes.
  * @param keyX - The X-coordinate of the current octant key.
  * @param keyY - The Y-coordinate of the current octant key.
  * @param keyZ - The Z-coordinate of the current octant key.
@@ -34,13 +34,11 @@ const v = /* @__PURE__ */ new Vector3();
  * @param tx1 - A ray projection parameter.
  * @param ty1 - A ray projection parameter.
  * @param tz1 - A ray projection parameter.
- * @param result - An array to be filled with the intersecting octants.
  */
 
-function raycastOctant<T>(octree: Octree<T>, octant: IntermediateOctant<T> | null, ray: RayLike,
+function raycastOctant<T>(context: RaycastContext<T>, octant: IntermediateOctant<T> | null,
 	keyX: number, keyY: number, keyZ: number, level: number,
-	tx0: number, ty0: number, tz0: number, tx1: number, ty1: number, tz1: number,
-	result: OctantWrapper<T>[]): void {
+	tx0: number, ty0: number, tz0: number, tx1: number, ty1: number, tz1: number): void {
 
 	if(octant === null || tx1 < 0 || ty1 < 0 || tz1 < 0.0) {
 
@@ -48,6 +46,7 @@ function raycastOctant<T>(octree: Octree<T>, octant: IntermediateOctant<T> | nul
 
 	}
 
+	const { octree, ray, result, unstretchedLevel } = context;
 	const keyDesign = octree.keyDesign;
 
 	if(octant.data !== null) {
@@ -57,7 +56,12 @@ function raycastOctant<T>(octree: Octree<T>, octant: IntermediateOctant<T> | nul
 		octantWrapper.id.set(keyDesign.packKey(keyX, keyY, keyZ), level);
 		octantWrapper.setBounds(keyX, keyY, keyZ, cellSize, octree.min);
 
-		result.push(octantWrapper);
+		// The caller already checked the root. Only stretched descendants need a second check.
+		if(level >= unstretchedLevel || level === 0 || Ray.intersectsBox(ray, octantWrapper)) {
+
+			result.push(octantWrapper);
+
+		}
 
 	}
 
@@ -107,42 +111,42 @@ function raycastOctant<T>(octree: Octree<T>, octant: IntermediateOctant<T> | nul
 		switch(currentOctant) {
 
 			case 0:
-				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, tx0, ty0, tz0, txm, tym, tzm, result);
+				raycastOctant(context, child, v.x, v.y, v.z, level, tx0, ty0, tz0, txm, tym, tzm);
 				currentOctant = findNextOctant(currentOctant, txm, tym, tzm);
 				break;
 
 			case 1:
-				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, tx0, ty0, tzm, txm, tym, tz1, result);
+				raycastOctant(context, child, v.x, v.y, v.z, level, tx0, ty0, tzm, txm, tym, tz1);
 				currentOctant = findNextOctant(currentOctant, txm, tym, tz1);
 				break;
 
 			case 2:
-				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, tx0, tym, tz0, txm, ty1, tzm, result);
+				raycastOctant(context, child, v.x, v.y, v.z, level, tx0, tym, tz0, txm, ty1, tzm);
 				currentOctant = findNextOctant(currentOctant, txm, ty1, tzm);
 				break;
 
 			case 3:
-				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, tx0, tym, tzm, txm, ty1, tz1, result);
+				raycastOctant(context, child, v.x, v.y, v.z, level, tx0, tym, tzm, txm, ty1, tz1);
 				currentOctant = findNextOctant(currentOctant, txm, ty1, tz1);
 				break;
 
 			case 4:
-				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, txm, ty0, tz0, tx1, tym, tzm, result);
+				raycastOctant(context, child, v.x, v.y, v.z, level, txm, ty0, tz0, tx1, tym, tzm);
 				currentOctant = findNextOctant(currentOctant, tx1, tym, tzm);
 				break;
 
 			case 5:
-				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, txm, ty0, tzm, tx1, tym, tz1, result);
+				raycastOctant(context, child, v.x, v.y, v.z, level, txm, ty0, tzm, tx1, tym, tz1);
 				currentOctant = findNextOctant(currentOctant, tx1, tym, tz1);
 				break;
 
 			case 6:
-				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, txm, tym, tz0, tx1, ty1, tzm, result);
+				raycastOctant(context, child, v.x, v.y, v.z, level, txm, tym, tz0, tx1, ty1, tzm);
 				currentOctant = findNextOctant(currentOctant, tx1, ty1, tzm);
 				break;
 
 			case 7:
-				raycastOctant(octree, child, ray, v.x, v.y, v.z, level, txm, tym, tzm, tx1, ty1, tz1, result);
+				raycastOctant(context, child, v.x, v.y, v.z, level, txm, tym, tzm, tx1, ty1, tz1);
 				// Far top right octant: no other octants can be reached from here.
 				currentOctant = 8;
 				break;
@@ -207,10 +211,10 @@ export class OctreeRaycaster {
 
 		if(t !== null) {
 
-			raycastOctant(
-				octree, rootOctant, ray, 0, 0, 0, 0,
-				t[0], t[1], t[2], t[3], t[4], t[5], result
-			);
+			const unstretchedLevel = Math.max(bitDifference.x, bitDifference.y, bitDifference.z);
+			const context = new RaycastContext(octree, ray, result, unstretchedLevel);
+
+			raycastOctant(context, rootOctant, 0, 0, 0, 0, t[0], t[1], t[2], t[3], t[4], t[5]);
 
 		}
 
