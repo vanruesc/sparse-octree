@@ -6,7 +6,7 @@ const date = new Date();
 const banner = `/**
  * ${pkg.name} v${pkg.version} build ${date.toDateString()}
  * ${pkg.homepage}
- * Copyright 2016 ${pkg.author}
+ * Copyright 2016 ${pkg.author.name}
  * @license ${pkg.license}
  */`;
 
