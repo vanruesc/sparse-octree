@@ -1,6 +1,6 @@
 {
 	"name": "linear-octree",
-	"version": "0.3.2",
+	"version": "1.0.0",
 	"description": "A sparse, linear octree data structure.",
 	"license": "Zlib",
 	"author": {
