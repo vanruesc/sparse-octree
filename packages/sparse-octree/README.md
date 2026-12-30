@@ -5,7 +5,7 @@
 
 A sparse, pointer-based octree data structure. For a linear implementation see [linear-octree](https://github.com/vanruesc/sparse-octree/packages/linear-octree).
 
-*[Demo](https://vanruesc.github.io/sparse-octree/demo/)&ensp;&middot;&ensp;[Sandbox](https://codesandbox.io/s/sparse-octree-3yn8o)&ensp;&middot;&ensp;[Documentation](https://vanruesc.github.io/sparse-octree/docs/)*
+*[Demo](https://vanruesc.github.io/sparse-octree/demo/)&ensp;&middot;&ensp;[Documentation](https://vanruesc.github.io/sparse-octree/docs/)*
 
 ## Installation
 

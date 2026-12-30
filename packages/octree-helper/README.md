@@ -1,9 +1,6 @@
 # Octree Helper
 
-A Three.js wireframe helper for both octree libraries.
-
-[Sparse octree docs](https://vanruesc.github.io/sparse-octree/docs/) ·
-[Linear octree docs](https://vanruesc.github.io/sparse-octree/linear-octree/docs/)
+An octree wireframe helper for three.js.
 
 ```js
 import { OctreeHelper } from "octree-helper";
