@@ -1,19 +1,10 @@
 {
-	"include": [
-		"./*.js",
-		"./*.ts",
-		"./src",
-		"./demo/src"
-	],
 	"compilerOptions": {
-		// File Layout
-		"rootDir": ".",
-		"outDir": "./dist",
 		// Environment Settings
 		"moduleResolution": "bundler",
 		"module": "esnext",
 		"target": "es2025",
-		"types": ["node", "three"],
+		"types": ["node"],
 		// Style Options
 		"noImplicitReturns": true,
 		"noImplicitOverride": true,
