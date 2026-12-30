@@ -22,4 +22,4 @@ See the [compatibility guide](./COMPATIBILITY.md) for using either octree librar
 - `pnpm test` runs the library tests and checks the demo builds and types.
 - `pnpm watch` rebuilds on changes and serves the sparse and linear demos at `http://localhost:3000/demo/` and
   `http://localhost:3001/demo/`, respectively.
-- `pnpm run -r deploy` stages the docs and demos in the root `public/` directory.
+- `pnpm run -r stage` stages the docs and demos in the root `public/` directory.

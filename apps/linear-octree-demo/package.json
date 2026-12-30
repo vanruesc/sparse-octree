@@ -28,7 +28,7 @@
 		"test": "tsc --noEmit",
 		"clean": "del-cli public",
 		"copy": "cpy \"static/**/*\" public/demo",
-		"deploy": "pnpm run move",
+		"stage": "pnpm run move",
 		"move": "node move.js",
 		"start": "serve public --listen 3001 -Lu"
 	}

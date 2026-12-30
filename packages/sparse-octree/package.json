@@ -56,7 +56,7 @@
 		"pretest": "run-s clean lint build",
 		"test": "node --test",
 		"clean": "del-cli dist public",
-		"deploy": "pnpm run move",
+		"stage": "pnpm run move",
 		"move": "node move.js",
 		"prepublishOnly": "run-s test"
 	}
