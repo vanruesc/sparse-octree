@@ -44,7 +44,6 @@ export class OctreeIterator<T> implements Iterator<OctantWrapper<T>>, Iterable<O
 	/**
 	 * Constructs a new octant iterator.
 	 *
-	 *
 	 * @param octree - An octree.
 	 * @param level - The depth from the root. Defaults to the finest depth.
 	 */
@@ -83,7 +82,6 @@ export class OctreeIterator<T> implements Iterator<OctantWrapper<T>>, Iterable<O
 
 	/**
 	 * Iterates over the octants.
-	 *
 	 *
 	 * @return The next octant wrapper.
 	 */

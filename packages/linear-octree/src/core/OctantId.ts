@@ -21,7 +21,6 @@ export class OctantId {
 	/**
 	 * Constructs a new octant ID.
 	 *
-	 *
 	 * @param key - The key.
 	 * @param level - The depth from the root.
 	 */
@@ -35,7 +34,6 @@ export class OctantId {
 
 	/**
 	 * Sets the key and level.
-	 *
 	 *
 	 * @param key - The key.
 	 * @param level - The depth from the root.

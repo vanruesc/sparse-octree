@@ -117,6 +117,7 @@ window.addEventListener("load", () => {
 	}
 
 	const boundsFolder = folder.addFolder({ title: "Bounds", expanded: false });
+
 	for(const edge of ["min", "max"] as const) {
 
 		for(const axis of axes) {
