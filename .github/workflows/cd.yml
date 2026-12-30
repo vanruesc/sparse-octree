@@ -2,9 +2,8 @@ name: CD
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - "v*"
+  release:
+    types: [published]
 
 permissions:
   id-token: write
@@ -19,18 +18,18 @@ jobs:
       - name: Install pnpm and Node.js
         uses: pnpm/setup@v3
         with:
-          version: 12
-          runtime: node@24
-          cache: true
+          runtime: node@26
+          cache: false
       - name: Build and test
         run: pnpm -r test
-      - name: Publish
-        run: |
-          bash .github/scripts/publish.sh packages/sparse-octree
-          bash .github/scripts/publish.sh packages/linear-octree
-          bash .github/scripts/publish.sh packages/octree-helper
-      - name: Deploy pages
-        run: pnpm run -r deploy
+      - name: Publish package
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: bash .github/scripts/publish.sh "$RELEASE_TAG" "$PRERELEASE"
+      - name: Stage docs and demos
+        run: pnpm run -r stage
       - uses: JamesIves/github-pages-deploy-action@v4
         with:
           branch: gh-pages
