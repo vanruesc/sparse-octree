@@ -1,6 +1,6 @@
 {
 	"name": "octree-helper",
-	"version": "1.1.7",
+	"version": "2.0.0",
 	"description": "A Three.js wireframe helper for octrees.",
 	"license": "Zlib",
 	"author": {
