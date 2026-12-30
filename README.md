@@ -1,5 +1,7 @@
 # Sparse Octree
 
+[![CI](https://github.com/vanruesc/sparse-octree/actions/workflows/ci.yml/badge.svg)](https://github.com/vanruesc/sparse-octree/actions/workflows/ci.yml)
+
 A collection of sparse octree data structures and utilities.
 
 ## Packages

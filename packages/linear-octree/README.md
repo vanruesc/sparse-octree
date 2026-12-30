@@ -3,7 +3,7 @@
 [![CI](https://github.com/vanruesc/sparse-octree/actions/workflows/ci.yml/badge.svg)](https://github.com/vanruesc/sparse-octree/actions/workflows/ci.yml)
 [![Version](https://badgen.net/npm/v/linear-octree?color=green)](https://www.npmjs.com/package/linear-octree)
 
-A sparse, linear octree data structure. For a pointer-based implementation see [sparse-octree](https://github.com/vanruesc/sparse-octree/packages/sparse-octree).
+A sparse, linear octree data structure. For a pointer-based implementation see [sparse-octree](https://github.com/vanruesc/sparse-octree/tree/main/packages/sparse-octree).
 
 *[Demo](https://vanruesc.github.io/sparse-octree/linear-octree/demo/)&ensp;&middot;&ensp;[Documentation](https://vanruesc.github.io/sparse-octree/linear-octree/docs/)*
 
